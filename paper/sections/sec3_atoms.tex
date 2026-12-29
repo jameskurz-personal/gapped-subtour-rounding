@@ -1,0 +1,229 @@
+\section{Atoms: \texorpdfstring{$1777/1200$}{1777/1200} for \texorpdfstring{$\delta \ge 1$}{delta >= 1} and the Linear-in-\texorpdfstring{$\delta$}{delta} Bound}
+\label{sec:atoms}
+
+This section proves \Cref{thm:atom-delta1,thm:atom-all-delta}. Throughout, $x \in \SEP(n)$ ($n \ge 4$) is a rational $(2+\delta)$-atom with $\delta > 0$, $c : E \to \Q_{\ge 0}$ is a metric on $K_n$ with $C = c \cdot x > 0$, and $d_i := \min_{k \ne i} c_{ik}$ denotes the cost of a cheapest edge at vertex $i \in V$. For every edge $e = uv$, the pair cut $x(\delta(\{u, v\})) = 4 - 2x_e \ge 2 + \delta$ gives
+\begin{equation}
+\label{eq:pair-cap}
+x_e \;\le\; 1 - \frac{\delta}{2}.
+\end{equation}
+Since some $x_e$ is positive, every atom has $\delta < 2$, so the case $\delta \ge 1$ below means $1 \le \delta < 2$. Summing $\sum_{e \ni i} c_e x_e \ge 2 d_i$ over all $i \in V$ gives
+\begin{equation}
+\label{eq:d0-bound}
+D_0 \;:=\; \sum_{i \in V} d_i \;\le\; \frac{1}{2} \sum_{i \in V} \sum_{e \ni i} c_e x_e \;=\; C.
+\end{equation}
+
+\subsection{Cut value at least three: Proof of \texorpdfstring{\Cref{thm:atom-delta1}}{Theorem 1.1}}
+\label{sec:delta1}
+
+Assume $\delta \ge 1$, so $x(\delta(S)) \ge 3$ for every $S \subset V$ with $2 \le |S| \le n - 2$.
+
+If $n \le 50$, return the baseline tour~\eqref{eq:baseline}. Its cost is at most $(3/2 - 1/n)C \le (3/2 - 1/50)C = 1.48\, C < \frac{1777}{1200} C$, because $1/50 = 24/1200 > 23/1200 = 0.115/6$.
+
+Assume henceforth that $n > 50$. Set $j := n \bmod 2 \in \{0, 1\}$, $a := 1 - j/n$, and $b := (n-1)/(n - j/3)$. Define the matching coefficient $\alpha_M := \frac{2b}{3} + \frac{1 - 0.115}{3}$. We choose a matching $M$ on $V$ covering all but $j$ vertices (leaving one vertex $\hat v$ exposed when $j = 1$, and none when $j = 0$) minimizing
+\[
+\alpha_M\, c(M) + \frac{j}{3}\, d_{\hat v}.
+\]
+This minimization reduces to a minimum-weight perfect matching problem solvable in deterministic polynomial time by Edmonds' algorithm~\cite{Edmonds1965}: for $j = 0$ we optimize $\alpha_M c_e$ on $K_n$; for $j = 1$ we add a dummy vertex $v_0$ connected to each $i \in V$ by an edge of weight $d_i / 3$.
+
+\begin{lemma}[Fractional matching bound]
+\label{lem:matching-bound}
+The optimal matching $M$ satisfies
+\[
+\alpha_M\, c(M) + \frac{j}{3}\, d_{\hat v} \;\le\; \frac{a}{2}\alpha_M\, C + \frac{j}{3n}\, C.
+\]
+\end{lemma}
+
+\begin{proof}
+Define a fractional vector $x'$ by putting $a x_e / 2$ on every edge $e \in E$, and (when $j = 1$) putting $1/n$ on every dummy edge $(v_0, i)$. At every $i \in V$, the fractional degree is $a \cdot 2/2 + j/n = 1$, and when $j = 1$ the dummy vertex $v_0$ has degree $n \cdot (1/n) = 1$. For every odd subset $S$ of the vertex set: if $j = 0$, then $x'(\delta(S)) = \frac{1}{2}x(\delta(S)) \ge 1$; if $j = 1$, choose the shore $S$ avoiding $v_0$ (of odd size $k \ge 1$), so $x'(\delta(S)) = \frac{a}{2}x(\delta(S)) + \frac{k}{n}$, which equals $1$ when $S = V$ and is at least $a + \frac{k}{n} \ge 1$ otherwise. By Edmonds' perfect matching polytope theorem~\cite{Edmonds1965}, the minimum integral objective is at most the objective of $x'$, namely $\frac{a}{2}\alpha_M C + \frac{j}{3n} D_0$. Applying~\eqref{eq:d0-bound} completes the proof.
+\end{proof}
+
+Now define the spanning-tree target vector
+\[
+y \;:=\; b\left(\frac{2}{3}\,x + \frac{2}{3}\,\chi_M\right),
+\]
+where $\chi_M \in \{0, 1\}^E$ is the incidence vector of $M$.
+
+\begin{lemma}[Tree feasibility and matched-edge parity]
+\label{lem:matched-tree}
+The vector $y$ lies in the spanning-tree polytope of $\supp(y)$. Let $\mu_w$ be a product-weight spanning-tree distribution on $\supp(y)$ whose marginals $m$ satisfy $\|m - y\|_1 \le 10^{-6}/n$. Then every matched edge $e \in M$ satisfies $\PEE(e) \ge 0.115$.
+\end{lemma}
+
+\begin{proof}
+The total mass of $y$ is $b\bigl(\frac{2}{3}n + \frac{2}{3}\cdot\frac{n-j}{2}\bigr) = b(n - j/3) = n - 1$. For any $S \subset V$ with $2 \le |S| \le n - 2$, the cut assumption $x(\delta(S)) \ge 3$ gives $x(E(S)) = |S| - \frac{1}{2}x(\delta(S)) \le |S| - 3/2$, while $\chi_M(E(S)) \le |S|/2$. Hence
+\[
+y(E(S)) \;\le\; b\left(\frac{2}{3}\left(|S| - \frac{3}{2}\right) + \frac{1}{3}|S|\right) \;=\; b(|S| - 1) \;<\; |S| - 1.
+\]
+For $|S| = n - 1$ (complement of a single vertex $v$), $y(\delta(v)) \ge \frac{4b}{3} \ge \frac{4}{3}\cdot\frac{50}{51} > 1$, so $y(E(S)) = (n-1) - y(\delta(v)) < |S| - 1$. Thus $y$ lies in the spanning-tree polytope.
+
+Now fix $e = uv \in M$. Both endpoints are covered by $M$, so $y(\delta(u)) = y(\delta(v)) = b\bigl(\frac{4}{3} + \frac{2}{3}\bigr) = 2b$. By~\eqref{eq:pair-cap} with $\delta \ge 1$ we have $x_e \le 1/2$, and therefore $\frac{2b}{3} \le y_e \le b$. Because $n > 50$, we have $b \ge 50/51$ and $1 - b = \frac{1 - j/3}{n - j/3} \ge \frac{2}{3n} > \frac{10^{-6}}{n}$. Consequently, the residual star traces satisfy
+\[
+m(\delta(u)) - 1 \;\in\; \left[2b - 1 - \frac{10^{-6}}{n},\; 2b - 1 + \frac{10^{-6}}{n}\right] \;\subset\; [0.960,\, 1),
+\]
+and identically for $v$. For $D = \delta(\{u, v\})$, the residual trace $S = m(D) - 1 = m(\delta(u)) + m(\delta(v)) - 2m_e - 1$ satisfies
+\[
+0.960 \;<\; 2b - 1 - \frac{10^{-6}}{n} \;\le\; S \;\le\; \frac{8b}{3} - 1 + \frac{10^{-6}}{n} \;<\; \frac{5}{3} + 10^{-6} \;<\; 1.667.
+\]
+The hypotheses of the Matched row in \Cref{prop:certified-parity} are satisfied, giving $\PEE(e) \ge 0.115$.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{thm:atom-delta1}]
+For $n > 50$, compute $M$ and apply \Cref{thm:rational-approx}(i) to construct rational weights $w$ on $\supp(y)$ with $\|m - y\|_1 \le 10^{-6}/n$. Given a spanning tree $T$, define the fractional vector
+\[
+u(T) \;:=\; \frac{1}{3} x \;+\; \frac{1}{3} \sum_{e = uv \in M} \ind\bigl[\deg_T(u)\text{ odd or }\deg_T(v)\text{ odd}\bigr]\, \chi_e \;+\; \frac{j}{3}\,\chi_{\hat e},
+\]
+where $\hat e$ is a cheapest edge at the exposed vertex $\hat v$ when $j = 1$. We verify that $u(T)$ is $O(T)$-join feasible for every $T$:
+\begin{itemize}[leftmargin=2em]
+    \item Every nontrivial cut $S$ ($2 \le |S| \le n - 2$) has $u(T)(\delta(S)) \ge \frac{1}{3} x(\delta(S)) \ge 1$.
+    \item Every odd singleton $\{v\}$ has $\frac{1}{3}x(\delta(v)) = \frac{2}{3}$ plus $\frac{1}{3}$ from its incident edge in $M$ (if $v \ne \hat v$) or from $\hat e$ (if $v = \hat v$), giving $u(T)(\delta(v)) \ge 1$.
+\end{itemize}
+Because $\ind[\deg_T(u)\text{ odd or }\deg_T(v)\text{ odd}] = 1 - \ind[\deg_T(u)\text{ even and }\deg_T(v)\text{ even}]$ is an affine combination of parity characters via~\eqref{eq:pee-identity}, \Cref{thm:rational-approx}(ii) deterministically constructs a spanning tree $T$ and minimum $O(T)$-join $J^*(T)$ with total cost at most $\E_{T' \sim \mu_w}[c(T') + c \cdot u(T')]$.
+
+By \Cref{lem:metric-edge-bound}, $\|m - y\|_1 \le 10^{-6}/n$ increases expected tree cost by at most $\frac{10^{-6}}{2n} C < \frac{10^{-6}}{n} C$. Using \Cref{lem:matched-tree} and \Cref{lem:matching-bound}, we obtain
+\begin{align*}
+\E\bigl[c(T') + c \cdot u(T')\bigr]
+&\;\le\; \frac{2b}{3} C + \frac{2b}{3} c(M) + \frac{10^{-6}}{n} C + \frac{1}{3} C + \frac{1 - 0.115}{3} c(M) + \frac{j}{3} d_{\hat v} \\
+&\;=\; \left(\frac{2b}{3} + \frac{1}{3} + \frac{10^{-6}}{n}\right) C + \alpha_M c(M) + \frac{j}{3} d_{\hat v} \\
+&\;\le\; \left(\frac{2b}{3} + \frac{1}{3} + \frac{a}{2}\alpha_M + \frac{j}{3n} + \frac{10^{-6}}{n}\right) C.
+\end{align*}
+Observe the exact identity $\frac{2b}{3} + \frac{ab}{3} = \frac{b(2+a)}{3} = \frac{n-1}{n - j/3}\cdot \frac{3 - j/n}{3} = \frac{n-1}{n} = q$. Thus the coefficient of $C$ equals
+\[
+q + \frac{1}{3} + \frac{1 - 0.115}{6} a + \frac{j}{3n} + \frac{10^{-6}}{n}
+\;=\; \left(1 - \frac{1 - j/3 - 10^{-6}}{n}\right) + \frac{1}{3} + \frac{1 - 0.115}{6} a.
+\]
+Since $1 - j/3 - 10^{-6} > 0$ and $a \le 1$, this coefficient is strictly smaller than
+\[
+1 + \frac{1}{3} + \frac{1 - 0.115}{6} \;=\; \frac{3}{2} - \frac{0.115}{6} \;=\; \frac{1777}{1200} \;<\; 1.480834.
+\]
+Shortcutting the Eulerian multigraph $T \cup J^*(T)$ yields the claimed tour.
+\end{proof}
+
+\subsection{Local projection variance and star-sum parity for \texorpdfstring{$0 < \delta < 1$}{0 < delta < 1}}
+\label{sec:variance}
+
+Assume now that $0 < \delta < 1$, and set $r := \frac{\delta}{2(2+\delta)} \in (0, 1/6)$. If $n \le 250$, the baseline tour~\eqref{eq:baseline} costs at most $(3/2 - 1/250)C$, which already beats $(3/2 - \frac{11}{500} r)C$ because $1/250 > \frac{11}{500} \cdot \frac{1}{6} > \frac{11}{500} r$.
+
+Assume henceforth that $n > 250$. Apply \Cref{thm:rational-approx}(i) to target $z = qx$ on $\supp(x)$ to obtain rational weights $w$ with marginals $m$ satisfying $\|m - z\|_1 \le 10^{-6}/n$. Write $p_e := m_e$, and for each edge $e = uv \in \supp(x)$ set $D_e := \delta(\{u, v\})$ and $V_e := \tr(K[D_e] - K[D_e]^2)$. Since $n > 250$, $q \ge 250/251$, so for every $v \in V$ the residual star trace satisfies $m(\delta(v)) - 1 \in [2q - 1 - 10^{-6}/n, 2q - 1 + 10^{-6}/n] \subset [0.992, 1)$, and for every edge $e$ the pair residual trace $S_e = m(D_e) - 1$ satisfies $0.992 \le S_e \le 4q - 1 + 10^{-6}/n < 3 < 3.001$. When $x_e \ge 0.55$, we also have $S_e \le q(4 - 1.1) - 1 + 10^{-6}/n < 1.901$. Hence:
+\begin{itemize}[leftmargin=2em]
+    \item Every edge with $-F_{D_e} \le 0.65$ satisfies $\PEE(e) \ge 0.050$ (Ordinary good row of \Cref{prop:certified-parity}).
+    \item Every edge with $x_e \ge 0.55$ satisfies $\PEE(e) \ge 0.020$ (Ordinary large row of \Cref{prop:certified-parity}).
+\end{itemize}
+
+Call an edge $e$ \emph{bad} if $-F_{D_e} > 0.65$. For a bad edge, the $k = 0$ and $k = 4$ bounds of \Cref{lem:parity-envelope} are at most $e^{-2(0.992)} < 0.138$ and $((3.001 - 2)/2)^4 < 0.063$, both far below $0.65$; hence $K[D_e]$ has exactly $k = 2$ large residual eigenvalues $\lambda_2, \lambda_3 \in (1/2, 1]$. Setting $d_e := -\frac{1}{2}\ln(-F_{D_e}) \in [0, 0.216)$ (verified via $E(0.432) < 0.65$) and applying $|1 - 2\lambda| \le e^{-2\min(\lambda, 1 - \lambda)}$ to every eigenvalue $\lambda_i$ of $K[D_e]$ yields
+\[
+-F_{D_e} \;=\; \prod_i |1 - 2\lambda_i| \;\le\; \exp\!\left(-2 \sum_i \min(\lambda_i, 1 - \lambda_i)\right),
+\]
+whence
+\begin{equation}
+\label{eq:bad-edge-bounds}
+V_e \;=\; \sum_i \lambda_i(1 - \lambda_i) \;\le\; \sum_i \min(\lambda_i, 1 - \lambda_i) \;\le\; d_e \;<\; 0.216, \qquad |S_e - 2| \;\le\; d_e, \qquad R_e \;\le\; d_e.
+\end{equation}
+Here $|S_e - 2| \le d_e$ holds because $(1 - \lambda_2) + (1 - \lambda_3) \le d_e$ and $R_e \le d_e$, while $S_e - 2 = R_e - (1 - \lambda_2) - (1 - \lambda_3)$. Write $S_e = m(\delta(u)) + m(\delta(v)) - 2p_e - 1$. The two star traces have total error at most $2 \cdot 10^{-6}/n$, since the error on $e$ is counted in both, so $S_e = 4q - 1 - 2p_e \pm 2 \cdot 10^{-6}/n$. As $q \ge 250/251$, this forces $0.38 < p_e < 0.61$, $x_e < 0.62$, and $p_e(1 - p_e) > 0.216$ for every bad edge.
+
+The main step is the following projection inequality.
+
+\begin{lemma}[Local projection variance inequality]
+\label{lem:four-edge-variance}
+For any vertex $u \in V$ and any set $I \subseteq \delta(u)$ of $k \ge 4$ distinct edges incident to $u$,
+\begin{equation}
+\label{eq:variance-ineq}
+\sum_{e \in I} V_e \;\ge\; \sum_{e \in I} p_e(1 - p_e) + (k - 4)[\delta(u), \delta(u)^c] \;\ge\; \sum_{e \in I} p_e(1 - p_e).
+\end{equation}
+In particular, at most three edges incident to $u$ are bad.
+\end{lemma}
+
+\begin{proof}
+Set $H := \delta(u)$ and $L := [H, H^c]$. For each $e = uv \in I$, put $A_e := H \setminus \{e\}$, $B_e := \delta(v) \setminus \{e\}$, and $Y_e := (H \cup B_e)^c$, so $D_e = A_e \sqcup B_e$ and $D_e^c = \{e\} \sqcup Y_e$ (since $G$ is simple). Because $K$ is an orthogonal projection ($K^2 = K$),
+\[
+V_e \;=\; \tr(K[D_e] - K[D_e]^2) \;=\; [D_e, D_e^c] \;=\; [A_e, Y_e] + [B_e, Y_e] + [A_e, e] + [B_e, e].
+\]
+Since $H^c = B_e \sqcup Y_e$, expanding $L = [H, H^c] = [A_e, B_e] + [A_e, Y_e] + [e, B_e] + [e, Y_e]$ gives $[A_e, Y_e] + [B_e, e] = L - [A_e, B_e] - [e, Y_e]$. Dropping $[B_e, Y_e] \ge 0$ yields
+\[
+V_e \;\ge\; L - [A_e, B_e] - [e, Y_e] + [A_e, e].
+\]
+Now sum over all $e \in I$:
+\begin{itemize}[leftmargin=2em]
+    \item Every edge $j \in H^c$ has only two endpoints, so $j$ belongs to $B_e$ for at most two edges $e \in I$; hence $\sum_{e \in I} [A_e, B_e] \le \sum_{e \in I} [H, B_e] \le 2L$.
+    \item Since $Y_e \subseteq H^c$, $\sum_{e \in I} [e, Y_e] \le \sum_{e \in I} [e, H^c] \le L$.
+    \item For each $e \in I$, $[A_e, e] = \sum_{j \ne e} K_{ej}^2 - [e, H^c] = p_e(1 - p_e) - [e, H^c]$, so $\sum_{e \in I} [A_e, e] \ge \sum_{e \in I} p_e(1 - p_e) - L$.
+\end{itemize}
+Adding the three bounds yields $\sum_{e \in I} V_e \ge (k - 4)L + \sum_{e \in I} p_e(1 - p_e) \ge \sum_{e \in I} p_e(1 - p_e)$. Because every bad edge satisfies $V_e < 0.216 < p_e(1 - p_e)$, four bad edges incident to $u$ would violate~\eqref{eq:variance-ineq}.
+\end{proof}
+
+\begin{proposition}[Aggregate incident-star parity]
+\label{prop:star-sum}
+For every vertex $u \in V$ (when $n > 250$),
+\begin{equation}
+\label{eq:star-sum}
+\sum_{e \ni u} x_e \PEE(e) \;\ge\; 0.045.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Let $B_u \subseteq \delta(u)$ be the set of bad edges incident to $u$; by \Cref{lem:four-edge-variance}, $|B_u| \le 3$. If $|B_u| \le 2$, start from the good-edge baseline $0.050 \sum_{e \ni u} x_e = 0.100$. Each bad edge $e \in B_u$ loses at most $0.55 \cdot 0.050 = 0.0275$ when $x_e < 0.55$, and at most $0.62 \cdot (0.050 - 0.020) = 0.0186 < 0.0275$ when $x_e \ge 0.55$ (by the Ordinary large bound $\PEE(e) \ge 0.020$). Hence $\sum_{e \ni u} x_e \PEE(e) \ge 0.100 - 2(0.0275) = 0.045$.
+
+Suppose $|B_u| = 3$, say $B_u = \{e_1, e_2, e_3\}$. Partition the range $[0, 0.216]$ of $d_e$ into ten closed intervals with endpoints
+\[
+0,\; 0.05,\; 0.06,\; 0.07,\; 0.08,\; 0.10,\; 0.125,\; 0.15,\; 0.18,\; 0.20,\; 0.216.
+\]
+For any bad edge $e$ with $d_e \in [\ell, t]$,~\eqref{eq:bad-edge-bounds} together with $4q - 3 - 2 \cdot 10^{-6}/n > 0.984$ and $q > 0.996$ gives $p_e \in [A, B]$ and $x_e \le X$, where
+\[
+A := \frac{0.984 - t}{2} - 0.0001, \qquad B := \frac{1 + t}{2} + 0.0001, \qquad X := \frac{B}{0.996}.
+\]
+Setting $g := \min(A(1-A), B(1-B)) - t$ and $P := \max\bigl(0,\; (1 - E(2\ell) - 2\widehat{B}_{0.992}(t))/4\bigr)$ (where $\widehat{B}_h(t)$ replaces $e^{-2t}$ by $E(2t)$ in~\eqref{eq:star-penalty}), we have $p_e(1 - p_e) - V_e \ge g > 0$ and $\PEE(e) \ge P$.
+
+Now consider any fourth edge $f \in \delta(u) \setminus B_u$. Applying \Cref{lem:four-edge-variance} to $\{e_1, e_2, e_3, f\}$ yields
+\[
+V_f \;\ge\; p_f(1 - p_f) + \sum_{j=1}^3 g_j.
+\]
+If $p_f \in [0.13, 0.87]$, then $p_f(1 - p_f) > 0.11$, so $V_f \ge 0.11 + \sum_{j=1}^3 g_j$ and therefore $|F_{D_f}| = \prod_i |1 - 2\lambda_i| \le e^{-2\sum \lambda_i(1-\lambda_i)} = e^{-2V_f} \le E(2(0.11 + \sum_{j=1}^3 g_j))$ (using $|1 - 2\lambda| \le e^{-2\lambda(1-\lambda)}$ for all $\lambda \in [0, 1]$). If instead $p_f < 0.13$ or $p_f > 0.87$, then either $S_f > 2.72$ or $S_f < 1.261$; in the first case the two-mode bound gives $-F_{D_f} \le e^{-2(S_f - 2)} < e^{-1.44} < 0.24$ (since $R_f \ge S_f - 2 > 0.72$), and in the second case $(s - 1)^2 \le (0.261)^2 < 0.24$, while zero and four large modes also lie below $0.24$. Since the two star penalties sum to at most $2 E(2 \cdot 0.992) < 0.276$, every edge $f \in \delta(u) \setminus B_u$ satisfies
+\[
+\PEE(f) \;\ge\; G \;:=\; \max\!\left(0.050,\; \frac{1 - 0.276 - \max\bigl(0.24,\; E\bigl(2(0.11 + \sum_{j=1}^3 g_j)\bigr)\bigr)}{4}\right).
+\]
+Consequently,
+\[
+\sum_{e \ni u} x_e \PEE(e) \;\ge\; 2G - \sum_{j=1}^3 X_j (G - P_j)_+.
+\]
+The exact rational verifier \texttt{verifiers/verify\_atoms.py} evaluates this expression over all $\binom{10 + 3 - 1}{3} = 220$ unordered triples of closed intervals and confirms $2G - \sum_{j=1}^3 X_j(G - P_j)_+ > 0.045$ for every triple.
+\end{proof}
+
+\subsection{Metric cost aggregation and Kruskal fallback: Proof of \texorpdfstring{\Cref{thm:atom-all-delta}}{Theorem 1.2}}
+\label{sec:kruskal}
+
+\begin{proof}[Proof of \Cref{thm:atom-all-delta}]
+For $\delta \ge 1$, \Cref{thm:atom-delta1} saves $\frac{23}{1200}C$ below $\frac{3}{2}C$. The saving claimed here is smaller: $\frac{\delta}{2(2+\delta)} < \frac{1}{2}$, so it is less than $\frac{11}{1000}C$, and $\frac{23}{1200} > \frac{11}{1000}$. (By~\eqref{eq:pair-cap}, $\delta < 2$, so it is in fact below $\frac{11}{2000}C$.) For $0 < \delta < 1$ and $n \le 250$, the baseline tour~\eqref{eq:baseline} suffices.
+
+Assume $0 < \delta < 1$ and $n > 250$, and write $r = \frac{\delta}{2(2+\delta)}$. Compute rational product weights $w$ for target $z = qx$ via \Cref{thm:rational-approx}(i). We compute two candidate tours deterministically and return the cheaper one.
+
+\medskip\noindent\textbf{Candidate 1 (Parity-discounted tree tour).}
+Define the fractional $O(T)$-join vector
+\[
+u_e(T) \;:=\; \left(\frac{1}{2} - r\,\ind\bigl[\deg_T(u)\text{ even and }\deg_T(v)\text{ even}\bigr]\right) x_e \qquad (e = uv \in E).
+\]
+At any odd singleton $\{w\}$, the indicator vanishes on every $e \in \delta(w)$, so $u(T)(\delta(w)) = \frac{1}{2}x(\delta(w)) = 1$. At any nontrivial cut $S$ ($2 \le |S| \le n - 2$), $x(\delta(S)) \ge 2 + \delta$, so $u(T)(\delta(S)) \ge (\frac{1}{2} - r)(2 + \delta) = 1$. Thus $u(T)$ is deterministically $O(T)$-join feasible.
+
+For every edge $e = uv$, the definition of $d_u, d_v$ gives $2 c_{uv} \ge d_u + d_v$. Summing \Cref{prop:star-sum} weighted by $d_u / 2$ over all $u \in V$ yields
+\[
+\sum_{e \in E} c_e x_e \PEE(e) \;\ge\; \frac{1}{2} \sum_{u \in V} d_u \sum_{e \ni u} x_e \PEE(e) \;\ge\; 0.0225\, D_0.
+\]
+By \Cref{thm:rational-approx}(ii) and \Cref{lem:metric-edge-bound}, deterministic derandomization produces a tour of cost at most
+\[
+\left(q + \frac{10^{-6}}{n} + \frac{1}{2}\right) C - 0.0225\, r D_0 \;<\; \frac{3}{2} C - 0.0225\, r D_0.
+\]
+Whenever $D_0 \ge 0.98\, C$, since $0.0225 \times 0.98 = 0.02205 > 0.022 = \frac{11}{500}$, Candidate~1 achieves cost at most $\bigl(\frac{3}{2} - \frac{11}{500} r\bigr) C$.
+
+\medskip\noindent\textbf{Candidate 2 (Kruskal MST fallback).}
+Compute a minimum spanning tree $\MST$ of $(K_n, c)$ and pair it with its minimum $O(\MST)$-join (costing at most $C/2$). For each threshold $t \ge 0$, let $G_t = (V, \{e \in E : c_e \le t\})$ have $k(t)$ connected components and $s(t)$ isolated vertices, and let $X(t) := \sum_{e : c_e > t} x_e$. We claim that for every $t \ge 0$,
+\begin{equation}
+\label{eq:kruskal-cut-count}
+k(t) - 1 \;\le\; \frac{2 X(t) + \delta s(t)}{2 + \delta}.
+\end{equation}
+This is trivial for $k(t) = 1$. For $k(t) \ge 2$, sum $x(\delta(C_i))$ over the $k(t)$ connected components $C_i$ of $G_t$. Every edge of cost $> t$ is counted at most twice, so $\sum_{i=1}^{k(t)} x(\delta(C_i)) \le 2 X(t)$. Each of the $s(t)$ isolated vertices contributes $2$; each remaining component of size $2 \le |C_i| \le n - 2$ contributes at least $2 + \delta$; and at most one component can have size $n - 1$ (contributing $2$, losing $\delta$ relative to $2 + \delta$). Therefore
+\[
+2 X(t) \;\ge\; 2 s(t) + (2 + \delta)(k(t) - s(t)) - \delta \;=\; (2 + \delta)(k(t) - 1) - \delta s(t) + 2 \;>\; (2 + \delta)(k(t) - 1) - \delta s(t),
+\]
+proving~\eqref{eq:kruskal-cut-count}. Integrating~\eqref{eq:kruskal-cut-count} over $t \in [0, \infty)$ using Kruskal's identity $\int_0^\infty (k(t) - 1)\, dt = c(\MST)$, $\int_0^\infty X(t)\, dt = C$, and $\int_0^\infty s(t)\, dt = \sum_{u \in V} d_u = D_0$ gives
+\[
+c(\MST) \;\le\; \frac{2 C + \delta D_0}{2 + \delta} \;=\; C - \frac{\delta}{2 + \delta}(C - D_0) \;=\; C - 2r(C - D_0).
+\]
+Hence when $D_0 < 0.98\, C$, Candidate~2 costs at most $(3/2 - 0.04\, r) C < (3/2 - \frac{11}{500} r) C$. Taking the cheaper of Candidates~1 and~2 establishes \Cref{thm:atom-all-delta}.
+\end{proof}

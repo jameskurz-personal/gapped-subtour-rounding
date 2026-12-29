@@ -1,0 +1,110 @@
+\section{Deterministic Polynomial-Time Algorithm}
+\label{sec:algorithm}
+
+The existence proofs in Sections~\ref{sec:exact-cuts} and~\ref{sec:explicit-rates} use ideal real maximum-entropy weights, auxiliary coins for thinning and polygon flow selection, and fractional Hall transport coefficients. None of these needs to be computed. For a fixed tree $T$, the comparison cost is an affine function of polynomially many count statistics of $T$. It is therefore enough to find a small set of trees whose average statistics match those of a rational approximation to the ideal law; one of them must cost no more than the average. This gives a deterministic polynomial-time algorithm in rational arithmetic and completes the proof of \Cref{thm:exact-cuts}.
+
+\subsection{Exact-shore enumeration and common-refined split labels}
+\label{sec:alg-cactus}
+
+Given rational $x \in \SEP(n)$ and metric $c : E \to \Q_{\ge 0}$, first select a root $o \in V$ minimizing $\sum_{e \in \delta(o)} c_e x_e$ (breaking ties by vertex index). To enumerate all exact shores $S \subseteq R = V \setminus \{o\}$ deterministically in polynomial time, branch sequentially on vertex membership while fixing $o$ outside and fixing a designated least vertex inside $S$ (iterating over the $n - 1$ choices for that least inside vertex to avoid empty shores). At any partial assignment $(S_{\mathrm{in}}, S_{\mathrm{out}})$, contract $S_{\mathrm{in}}$ to a source and $S_{\mathrm{out}}$ to a sink and compute a minimum $s$--$t$ cut; prune the branch whenever this minimum cut exceeds $2$. Because the cactus of minimum cuts contains $O(n^2)$ exact shores~\cite{DinitsKarzanovLomonosov1976}, the pruned search tree has $O(n^3)$ nodes and outputs all exact shores deterministically in polynomial time.
+
+Testing pairwise crossing among exact shores immediately identifies all critical sets, their laminar parent-child hierarchy, and the partition into polygon nodes (with ordered links and exterior groups $A, B$) and degree nodes (with horizontal bundles). At each degree child $u$, deterministically compute all proper critical descendants $z \subsetneq u$ with overlap $x(\delta(z) \cap \delta(u)) \ge 1 - \lambda$, assemble the at most two maximal chains, complete the unit groups $A, B$ in input edge order (introducing at most one breakpoint per child to reach mass $1$), and mark the forbidden regions outside the smallest relevant overlaps. At each original edge $e \in E$, take the common refinement of all finitely many mass breakpoints introduced across all its ancestor nodes (splitting root attachments identically). Each original edge receives $O(n)$ breakpoints, so the total number $M$ of refined labels is polynomial in $n$.
+
+\subsection{Finite-feature representation of the comparison expectation}
+\label{sec:alg-features}
+
+Let $\mathcal{F}$ be the collection of subsets of the $M$ refined labels consisting of: all individual refined labels, all critical-set boundaries $\delta(S)$, all polygon exterior sides $A, B$, and all degree split groups and forbidden mark unions. Clearly $|\mathcal{F}| = \mathrm{poly}(n)$.
+
+Define the \emph{feature vector} $\phi(T) \in \{0, 1\}^D$ of a sampled spanning multigraph $T$ to consist of all joint count indicators
+\[
+\ind\bigl(|T \cap F_1| = c_1,\; \dots,\; |T \cap F_k| = c_k\bigr)
+\]
+for every tuple of $1 \le k \le 8$ sets $F_1, \dots, F_k \in \mathcal{F}$ and integer counts $0 \le c_1, \dots, c_k \le n$ (or even/odd parity indicators, which are finite sums of exact count indicators). Because $k \le 8$ is fixed, the feature dimension $D$ is polynomial in $n$.
+
+\begin{lemma}[Linearity of comparison cost in $\phi(T)$]
+\label{lem:feature-linear}
+In every regime of Sections~\ref{sec:exact-cuts} and~\ref{sec:explicit-rates}, let $\tilde{w}(T)$ be the nonnegative odd-exact-cut cover constructed from the ideal law $\mu$ using the enlarged subadditive polygon payments bounded in \Cref{prop:polygon-only,prop:general-budgets,prop:thirds-saving,prop:quarter-budgets}. Taking the conditional expectation over auxiliary thinning and flow coins (holding $T$ fixed), the comparison cost
+\[
+\psi(T) \;:=\; \E_{\mathrm{aux}}\Bigl[c(T) + c \cdot \Bigl(\Bigl(\frac{1}{2} - r\Bigr)x + r\,\tilde{w}(T)\Bigr)\;\Big|\; T\Bigr]
+\]
+is an affine function of $\phi(T)$: there exist fixed real coefficients $\alpha_0 \in \R$ and $\alpha \in \R^D$ (determined by the ideal law $\mu$, the flows, and the Hall allocations, but not by $T$) such that $\psi(T) = \alpha_0 + \alpha \cdot \phi(T)$ for every spanning multigraph $T$, and $|\psi(T)| \le 100 n^2 C$ pointwise.
+\end{lemma}
+
+\begin{proof}
+Check every constituent of $\tilde{w}(T)$:
+\begin{enumerate}[label=(\arabic*), leftmargin=2em]
+    \item \emph{Tree cost and centering constants:} $c(T)$ is linear in single-label indicators ($k = 1$), and $\E_\mu[\tilde{s}]$ is a constant absorbed into $\alpha_0$.
+    \item \emph{Degree raw reductions:} Every oriented degree event tests either two boundary parities ($2$ sets), two split counts plus one mark count plus the opposite boundary count ($4$ sets), or a synchronized pair of two side parities and two neighbor boundary parities ($4$ sets). A partial subrate (as in thirds) is a linear combination of the split indicator and the even-even indicator. Conditional on $T$, the auxiliary thinning coins multiply each indicator by a fixed scalar in $[0, 1]$.
+    \item \emph{Polygon raw reductions:} On a polygon $S$, accepting a pair $(i, j) \in A \times B$ in \Cref{lem:polygon-flow} multiplies the joint indicator of $\{N_A = 1, N_B = 1, i \in T, j \in T\}$ ($4$ sets) by the fixed scalar $f_{ij} / p_{ij}$. Summing over $(i, j)$ expresses $\E_{\mathrm{aux}}[\rho_\ell \mid T]$ as a linear combination of $4$-set count indicators.
+    \item \emph{Degree payments:} A child $u$'s payment multiplies an ancestor's raw reduction (at most $4$ sets) by the single indicator $\ind_{N_{\delta(u)} \text{ odd}}$ ($1$ set) and a fixed Hall transport proportion, using at most $5 \le 8$ sets.
+    \item \emph{Enlarged polygon payments:} In every polygon proof, the maximum $I_S(T)$ in~\eqref{eq:polygon-payment} was upper-bounded pointwise by a sum of separate terms $\tilde{I}_S(T)$: each inherited ancestor label's reduction (at most $4$ sets) multiplied by one side parity ($1$ set, total $\le 5$ sets); the polygon parent's horizontal portion determined by its event ($4$ sets) and the two current side parities ($2$ sets, total $\le 6$ sets); and any synchronized opposite-exception pair determined by its single indicator ($4$ sets) and the two side parities ($2$ sets, total $\le 6$ sets). Other horizontal contributions are separated by label and side parity ($\le 5$ sets). Replacing $I_S$ by $\tilde{I}_S$ preserves pointwise odd-cut coverage and satisfies the proved expectation bounds, so no expected maximum is replaced by a maximum of expectations.
+\end{enumerate}
+For the magnitude bound, recall that $c_e \le C/2$ for every edge (\Cref{lem:metric-edge-bound}). Since $T$ has $n$ edges, $c(T) \le nC/2$. The payment on a polygon label $\ell$ is at most $2x_\ell$, because the exterior groups $A$ and $B$ have total mass $2$; over all polygon labels this costs at most $2C$. The payments made at one degree node have total mass at most $2$, the exterior mass of that node, and so cost at most $C$; there are at most $n$ degree nodes. As $0 \le \rho_\ell \le x_\ell$, the vector $x + \tilde{s}(T)$ is nonnegative and costs at most $(n + 3)C$. Centering adds $-\E_\mu[\tilde{s}] \le x$, at cost at most $C$, and divides by a number at least $1$. Hence $0 \le \psi(T) \le \frac{n}{2}C + \frac{1}{2}C + \frac{1}{2}(n + 4)C \le 100 n^2 C$.
+\end{proof}
+
+\subsection{Rational multi-block approximation and total variation}
+\label{sec:alg-tv}
+
+Let $\mu$ denote the ideal split-root product-weight law on the $M$ refined labels (with exact marginals $x'$). Set the rational tolerance
+\[
+\tau \;:=\; \frac{1}{10^{10} M^2 n^3}.
+\]
+On each polygon link block and each root-attachment block, the ideal rank-one sampling probabilities are already exact rational numbers proportional to $x'$. On each degree-node horizontal tree block, apply the multiplicative weight-scaling loop of \Cref{thm:rational-approx}(i) with tolerance $\tau$ (starting from all weights $1$, updating $w_i \leftarrow w_i(1 + v_i / 4)$ where $v_i$ is $x'_i - p_i$ rounded toward zero to a multiple of $\tau / 2$). The potential argument of \Cref{thm:rational-approx}(i) works for every tolerance $\tau$ and gives at most $\lceil 64 M \log 2 / (3\tau^2) \rceil = O(M^5 n^6)$ iterations per degree block, producing positive rational weights of polynomial bit length defining a rational multi-block product-weight law $\nu$ whose marginals $p(\nu)$ satisfy $\|p(\nu) - x'\|_\infty \le \tau$.
+
+\begin{lemma}[Total variation bound via nested prefix tilts]
+\label{lem:tv-bound}
+The total variation distance between the rational law $\nu$ and the ideal law $\mu$ satisfies
+\[
+d_{\mathrm{TV}}(\nu, \mu) \;\le\; M^2 \tau \;=\; \frac{1}{10^{10} n^3}.
+\]
+\end{lemma}
+
+\begin{proof}
+Order the $M$ refined labels so that the log weight ratios $\eta_i := \log(w_i^{(\nu)} / w_i^{(\mu)})$ are nonincreasing: $\eta_1 \ge \eta_2 \ge \dots \ge \eta_M$. (The ordering is used only in the analysis.) Multiplying all weights in a block by a common positive factor leaves the law unchanged, so transforming $\mu$ into $\nu$ is achieved by a sequence of $M - 1$ nonnegative exponential tilts $\theta_k := \eta_k - \eta_{k+1} \ge 0$ applied successively to the nested prefixes $P_k := \{1, \dots, k\}$ ($k = 1, \dots, M - 1$), producing intermediate product-weight laws $\mu = \mu_0, \mu_1, \dots, \mu_{M-1} = \nu$.
+
+At step $k$, $\mu_k$ is obtained from $\mu_{k-1}$ by tilting the integer count $N_k := |T \cap P_k|$ by $e^{\theta_k N_k}$ ($\theta_k \ge 0$). Because the likelihood ratio $d\mu_k / d\mu_{k-1}$ depends only on $N_k$ and is nondecreasing in $N_k$, the total variation distance $d_{\mathrm{TV}}(\mu_k, \mu_{k-1})$ equals the total variation distance between the laws of $N_k$ under $\mu_k$ and $\mu_{k-1}$. For any two integer-valued laws ordered by monotone likelihood ratio (hence stochastically ordered),
+\begin{align*}
+d_{\mathrm{TV}}\bigl(N_k^{(\mu_k)}, N_k^{(\mu_{k-1})}\bigr)
+&\;=\; \max_{t \in \Z} \Bigl(\Prb_{\mu_k}(N_k \ge t) - \Prb_{\mu_{k-1}}(N_k \ge t)\Bigr) \\
+&\;\le\; \sum_{t \in \Z} \Bigl(\Prb_{\mu_k}(N_k \ge t) - \Prb_{\mu_{k-1}}(N_k \ge t)\Bigr)
+\;=\; \E_{\mu_k}[N_k] - \E_{\mu_{k-1}}[N_k].
+\end{align*}
+Moreover, as shown in the proof of \Cref{lem:prefix-capacity}(i), for every $j$ and every step $k$, $\Cov(N_j, N_k) \ge 0$ along every positive tilt because the prefixes $P_j, P_k$ are nested and block sizes are fixed. Hence $\E_{\mu_m}[N_k]$ is nondecreasing in $m$ for every $k$. Summing over $k = 1, \dots, M - 1$ gives
+\[
+d_{\mathrm{TV}}(\nu, \mu) \;\le\; \sum_{k=1}^{M-1} \bigl(\E_{\mu_k}[N_k] - \E_{\mu_{k-1}}[N_k]\bigr) \;\le\; \sum_{k=1}^{M-1} \bigl(\E_\nu[N_k] - \E_\mu[N_k]\bigr) \;\le\; \sum_{k=1}^{M-1} k \tau \;\le\; M^2 \tau. \qedhere
+\]
+\end{proof}
+
+\subsection{Support compression and error absorption}
+\label{sec:alg-compress}
+
+It remains to find polynomially many spanning multigraphs whose convex combination has the same feature vector $\E_\nu[\phi(T)] \in \Q^D$ as the rational law $\nu$.
+
+\begin{theorem}[Deterministic polynomial-time tour construction]
+\label{thm:alg-main}
+There is a deterministic polynomial-time algorithm that outputs a TSP tour of cost at most $\bigl(\frac{3}{2} - r g\bigr) C$ in each regime of \Cref{thm:exact-cuts}.
+\end{theorem}
+
+\begin{proof}
+Let $\sigma := r g$ be the target fractional saving below $3/2$. First compute the baseline MST-plus-matching tour~\eqref{eq:baseline}, which costs at most $(3/2 - 1/n) C$. If $\sigma \le 1/n$, return the baseline tour immediately.
+
+Assume henceforth that $\sigma > 1/n$, which implies $2/n < 2 r g \le g$ (since $r = \frac{\delta}{2(2+\delta)} < 1/2$). In the uncentered regimes (thirds and polygon-only, \Cref{lem:centering}(i)), the ideal law $\mu$ therefore retains at least $g_0(1 - 2/n) > g_0(1 - g) > 1.00001\, g$ (certified in \texttt{verifiers/verify\_exact\_cuts.py}). In the centered regimes (quarters and general $\delta$-gapped, \Cref{lem:centering}(ii)), the ideal law achieves $\frac{b}{2 + b} > 1.00001\, g$ directly. Thus in all four regimes, the ideal comparison expectation satisfies
+\[
+\E_\mu[\psi(T)] \;\le\; \left(\frac{3}{2} - 1.00001\,\sigma\right) C.
+\]
+By \Cref{lem:feature-linear} and \Cref{lem:tv-bound}, passing from $\mu$ to the rational law $\nu$ shifts the expectation by at most
+\[
+\bigl|\E_\nu[\psi(T)] - \E_\mu[\psi(T)]\bigr| \;\le\; 2\, d_{\mathrm{TV}}(\nu, \mu) \cdot 100 n^2 C \;\le\; \frac{200}{10^{10} n}\, C \;=\; \frac{2 \cdot 10^{-8}}{n}\, C \;<\; 10^{-5} \sigma C,
+\]
+since $1/n < \sigma$ and $2 \cdot 10^{-8} < 10^{-5}$. Consequently, $\E_\nu[\psi(T)] \le (\frac{3}{2} - \sigma) C$.
+
+To extract a single spanning multigraph $T^*$ with $\psi(T^*) \le \E_\nu[\psi(T)]$ without ever knowing the coefficients $\alpha_0, \alpha$ of $\psi$, compute first the exact rational target vector $v^* := \E_\nu[\phi(T)] \in \Q^D$. For any partial assignment $(I, O)$ of contracted and deleted labels across the independent blocks, and any tuple of $k \le 8$ sets $F_1, \dots, F_k \in \mathcal{F}$, we compute the exact rational conditional joint count probabilities by introducing formal indeterminates $z_1, \dots, z_k$, multiplying each surviving edge's rational weight by $\prod_{j: e \in F_j} z_j$, taking the product of block Laplacian determinants (or rank-one linear sums) at $(n + 1)^k$ rational grid points, and applying exact multivariate Lagrange interpolation (tracking fixed counts from $I$). Because $k \le 8$ is constant, each conditional feature vector $v(I, O) := \E_\nu[\phi(T) \mid I \subseteq T,\; O \cap T = \emptyset] \in \Q^D$ is computed in deterministic polynomial time with polynomially bounded bit length (denominators divide the block partition functions).
+
+Now run iterative support compression over the $M$ refined labels $\ell_1, \dots, \ell_M$. Maintain a set $\mathcal{B}$ of at most $D + 1$ active partial assignments $(I, O)$ whose conditional feature vectors $v(I, O)$ contain $v^*$ in their convex hull (initially $\mathcal{B} = \{(\emptyset, \emptyset)\}$ with weight $1$). At step $t = 1, \dots, M$, replace each active branch $(I, O) \in \mathcal{B}$ by its at most two positive-probability child branches $(I \cup \{\ell_t\}, O)$ and $(I, O \cup \{\ell_t\})$. By the law of total expectation, $v^*$ remains in the convex hull of the at most $2(D + 1)$ child vectors. Using exact rational linear programming / Carath\'eodory pivoting (Gaussian elimination on a $(D + 1) \times (2D + 2)$ matrix), reduce the convex combination to a basic feasible solution supported on at most $D + 1$ child branches. Because each basic feasible solution is computed fresh from the current conditional vectors and the fixed target $v^*$, rational bit lengths never grow recursively across the $M$ steps.
+
+After step $M$, every active branch in $\mathcal{B}$ is a complete spanning multigraph $T_i$ ($i = 1, \dots, s \le D + 1$) with rational weights $\lambda_i \ge 0$, $\sum_i \lambda_i = 1$, satisfying $\sum_i \lambda_i \phi(T_i) = v^* = \E_\nu[\phi(T)]$. By linearity of $\psi$ (\Cref{lem:feature-linear}),
+\[
+\min_{1 \le i \le s} \Bigl(c(T_i) + c(J^*(T_i))\Bigr) \;\le\; \min_{1 \le i \le s} \psi(T_i) \;\le\; \sum_{i=1}^s \lambda_i \psi(T_i) \;=\; \E_\nu[\psi(T)] \;\le\; \left(\frac{3}{2} - \sigma\right) C.
+\]
+Finally, compute a minimum-weight $O(T_i)$-join $J^*(T_i)$ via Edmonds' algorithm~\cite{Edmonds1965,EdmondsJohnson1973} for each of the at most $D + 1$ completed multigraphs $T_i$, shortcut each Eulerian multigraph $T_i \cup J^*(T_i)$, and return the cheapest tour (also comparing against the baseline tour). Every step runs in deterministic polynomial time in $n$ and the bit length of $(x, c)$ (with no dependence on $1/\delta$), completing the proof of \Cref{thm:exact-cuts}.
+\end{proof}

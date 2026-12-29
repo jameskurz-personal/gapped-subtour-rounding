@@ -1,0 +1,164 @@
+\section{Introduction}
+\label{sec:intro}
+
+In the symmetric metric Traveling Salesperson Problem (TSP), we are given a complete graph $K_n = (V, E)$ ($n \ge 3$) with a symmetric metric edge-cost function $c : E \to \R_{\ge 0}$ and seek a minimum-cost Hamiltonian cycle. The standard linear relaxation minimizes $c \cdot x$ over the subtour elimination polytope $\SEP(n)$ of Dantzig, Fulkerson, and Johnson, which consists of all vectors $x \in [0, 1]^E$ satisfying
+\begin{equation}
+\label{eq:sep}
+x(\delta(v)) = 2 \quad \forall v \in V, \qquad x(\delta(S)) \ge 2 \quad \forall\, \emptyset \ne S \subsetneq V,
+\end{equation}
+where $\delta(S)$ is the set of edges with exactly one endpoint in $S$. For more than forty years the best upper bound on both the approximation ratio and the integrality gap of $\SEP(n)$ was $3/2$, due to Christofides~\cite{Christofides1976}, Serdyukov~\cite{Serdyukov1978}, and Wolsey~\cite{Wolsey1980}.
+
+Karlin, Klein, and Oveis Gharan broke this barrier for every metric, first with a randomized algorithm~\cite{KKO2021}, then for the integrality gap~\cite{KKO2022Gap}, and then deterministically~\cite{KKO2023Derand}. They round with maximum-entropy spanning trees and charge parity repairs through a hierarchy of near-minimum cuts. The saving is $\varepsilon > 10^{-36}$. Gurvits, Klein, and Leake~\cite{GurvitsKleinLeake2024} raised it to $2.18 \times 10^{-34}$ using capacity bounds for real-stable polynomials, and a preprint of Song~\cite{Song2026} reports $2.786 \times 10^{-18}$ in the same framework. Much larger savings are known for \emph{half-integral} points $x \in \{0, 1/2, 1\}^E$: Karlin, Klein, and Oveis Gharan~\cite{KKO2020HalfIntegral} obtained $1.49993$, Gupta et al.~\cite{GuptaEtAl2022} $1.49842$, Klein and Taziki~\cite{KleinTaziki2025} $1.49776$, and the companion monograph~\cite{Kurz2026HalfInt} a factor below $1.457248$. For half-integral points with no proper minimum cuts and even $n$, Haddadan and Newman~\cite{HaddadanNewman2019} obtained $1.476$ and Klein and Taziki~\cite{KleinTaziki2025} $1.4671$, the latter also for odd $n$ up to an additional $O(1/n)$.
+
+This paper asks what a \emph{cut gap} buys for fractional points with arbitrary denominators. Call $x \in \SEP(n)$ \emph{$\delta$-gapped} ($\delta > 0$) if
+\begin{equation}
+\label{eq:cut-gap}
+x(\delta(S)) > 2 \implies x(\delta(S)) \ge 2 + \delta \qquad (\emptyset \ne S \subsetneq V).
+\end{equation}
+Every $1/k$-integral point $x \in \SEP(n) \cap \frac{1}{k}\Z^E$ ($k \ge 2$) is $(2/k)$-gapped, because $k x(\delta(S)) = 2k|S| - 2k x(E(S))$ is an even integer. If $x$ has no proper minimum cuts at all, so that $x(\delta(S)) \ge 2 + \delta$ whenever $2 \le |S| \le n - 2$, we call $x$ a \emph{$(2+\delta)$-atom}.
+
+The results of~\cite{KKO2021,KKO2022Gap,KKO2023Derand,GurvitsKleinLeake2024} already beat $3/2$ on all of $\SEP(n)$, so a ratio below $3/2$ is not new here. What is new is the size of the saving on points with a cut gap, and a proof that avoids near-minimum cuts altogether. The largest gains are on atoms, where the ratio is below $1.480834$ once $\delta \ge 1$, and on $1/3$-integral points with minimum cuts nested to any depth, where it is $1.49975125$.
+
+\subsection{Points without proper minimum cuts}
+
+The bounds of~\cite{HaddadanNewman2019,KleinTaziki2025} for well-connected points use half-integrality throughout. Our first two theorems allow arbitrary denominators and both parities of $n$, and the algorithms are deterministic.
+
+\begin{theorem}[Deterministic rounding for $\delta \ge 1$ atoms]
+\label{thm:atom-delta1}
+Let $x \in \SEP(n)$ ($n \ge 4$) be a rational $(2+\delta)$-atom with $\delta \ge 1$, and let $c : E \to \Q_{\ge 0}$ be a metric on $K_n$. There is a deterministic polynomial-time algorithm that returns a TSP tour of cost at most
+\[
+\frac{1777}{1200}\, c \cdot x \;<\; 1.480834\, c \cdot x.
+\]
+\end{theorem}
+
+\begin{theorem}[Deterministic rounding for all positive-slack atoms]
+\label{thm:atom-all-delta}
+Let $x \in \SEP(n)$ ($n \ge 4$) be a rational $(2+\delta)$-atom with $\delta > 0$, and let $c : E \to \Q_{\ge 0}$ be a metric on $K_n$. There is a deterministic polynomial-time algorithm that returns a TSP tour of cost at most
+\[
+\left(\frac{3}{2} - \frac{11}{500}\cdot \frac{\delta}{2(2+\delta)}\right) c \cdot x.
+\]
+For $\delta \ge 1$, \Cref{thm:atom-delta1} strictly improves this bound.
+\end{theorem}
+
+Both bounds are relative to the given point $x$, and hence to the optimum tour cost when $x$ minimizes $c \cdot x$ over $\SEP(n)$. (The pair cuts give $x_e \le 1 - \delta/2$, so atoms exist only for $\delta < 2$.)
+
+The proof of \Cref{thm:atom-delta1} aims the random spanning tree at $y = b\bigl(\frac{2}{3}x + \frac{2}{3}\chi_M\bigr)$, where $M$ is a suitably weighted near-perfect matching and $b$ normalizes the total. Raising the marginal of a matched edge $e$ lowers the expected number of tree edges leaving the pair, which forces both endpoints to be even with probability $\PEE(e) \ge 0.115$. The parity correction can then be reduced on $M$. For $\delta < 1$ this target may leave the spanning-tree polytope, and \Cref{thm:atom-all-delta} uses $\frac{n-1}{n}x$ instead. A single edge may then have very poor parity (\Cref{thm:prism-obstruction}), but a projection inequality shows that at most three edges at any vertex do. Averaging over each star gives $\sum_{e \ni u} x_e \PEE(e) \ge 0.045$. This pays off when $c \cdot x$ is close to the sum of the nearest-neighbor distances, and otherwise a minimum spanning tree is already cheap.
+
+\subsection{Minimum cuts at any nesting depth}
+
+When $x$ has proper cuts of value exactly $2$, these cuts can nest to any depth, and they can cross inside polygon components of the minimum-cut cactus~\cite{DinitsKarzanovLomonosov1976,KleinTaziki2025}. The third theorem covers all such points. Its proof uses a product-weight tree law on each piece of the hierarchy, the capacity inequality of~\cite{GurvitsKleinLeake2024}, and Edmonds--Johnson joins. It does not use the near-cut arguments of~\cite{KKO2021,Song2026}.
+
+\begin{theorem}[Arbitrary-depth exact-cut rounding]
+\label{thm:exact-cuts}
+Let $x \in \SEP(n)$ ($n \ge 3$) be a rational $\delta$-gapped point with $\delta > 0$, and let $c : E \to \Q_{\ge 0}$ be a metric on $K_n$ with $C := c \cdot x$. There is a deterministic polynomial-time algorithm that returns a TSP tour of cost at most
+\[
+\left(\frac{3}{2} - g \cdot \frac{\delta}{2(2+\delta)}\right) C,
+\]
+where the coefficient $g$ does not depend on the nesting depth of the minimum cuts and is given by the following cases:
+\begin{enumerate}[label=(\roman*), leftmargin=2em]
+    \item \emph{Thirds ($1/3$-integral points, $\delta \ge 2/3$):} $g = 0.00199$, yielding a tour of cost at most
+    \[
+    \left(\frac{3}{2} - 0.00024875\right) C \;=\; 1.49975125\, C.
+    \]
+    \item \emph{Quarters ($1/4$-integral points, $\delta \ge 1/2$, including half-integral points):} $g = 0.000089$, yielding a tour of cost at most
+    \[
+    \left(\frac{3}{2} - 0.0000089\right) C \;=\; 1.4999911\, C.
+    \]
+    For half-integral points, where $\delta \ge 1$, the saving is at least $\frac{0.000089}{6}\, C$.
+    \item \emph{Polygon-only hierarchy:} if the exact-cut hierarchy of Section~\ref{sec:hierarchy-rules}, rooted at a vertex of minimum incident $x$-cost, has only polygon nodes, then $g = 0.00217$, yielding cost at most $\bigl(\frac{3}{2} - 0.001085\frac{\delta}{2+\delta}\bigr) C$.
+    \item \emph{General $\delta$-gapped points:} for every $\delta > 0$, $g = 3.05 \times 10^{-10}$, yielding a tour of cost at most
+    \[
+    \left(\frac{3}{2} - 1.525 \times 10^{-10}\cdot \frac{\delta}{2+\delta}\right) C.
+    \]
+    In particular, every $1/k$-integral point ($k \ge 2$) admits a deterministic polynomial-time tour of cost at most $\bigl(\frac{3}{2} - \frac{1.525 \times 10^{-10}}{k+1}\bigr) C$.
+\end{enumerate}
+\end{theorem}
+
+The difficulty is to stop parity savings from decaying as they pass up the hierarchy. If a reduction at one level had to be repaid at the next with a constant-factor loss, the saving would shrink geometrically with depth. We avoid this by paying every upward demand locally, inside the node where it arises, from a budget that is fixed in absolute terms. The obstacle to a local budget is a bundle of parallel edges of total mass near $1/2$, which may have almost no even-even probability. Section~\ref{sec:matching-011} shows that bundles with $\PEE(e) < 0.011$ form a matching, so each child keeps more than $0.93$ units of usable mass. Section~\ref{sec:general-depth} then protects all nested cuts at once: each child's boundary is split into two unit groups aligned with the cuts nested below it, and reductions avoid the small set of labels where that alignment fails. The bundles that are bad for one side of a split are shown to come in at most one opposite pair, which can share a single reduction event.
+
+For thirds and quarters (Section~\ref{sec:explicit-rates}) the lattice keeps masses away from the bad range, and the rates are much larger. Section~\ref{sec:algorithm} makes the construction deterministic. The comparison cost is an affine function of polynomially many statistics of the sampled tree, each involving at most eight edge sets, so it suffices to match these statistics on a small support for a rational law within total variation $10^{-10}/n^3$ of the ideal one.
+
+\begin{remark}[How large the savings are]
+\label{rem:comparison}
+The general saving $1.525 \times 10^{-10}\frac{\delta}{2+\delta}$ in \Cref{thm:exact-cuts}(iv) is tiny. It exceeds the universal constant $2.786 \times 10^{-18}$ reported by Song~\cite{Song2026} when $\delta > 4 \times 10^{-8}$, and the constant $2.18 \times 10^{-34}$ of~\cite{GurvitsKleinLeake2024} when $\delta > 3 \times 10^{-24}$. For smaller gaps the universal bounds are better. On half-integral points the dedicated methods of~\cite{KleinTaziki2025,Kurz2026HalfInt} are far stronger than \Cref{thm:exact-cuts}(ii), whose purpose is to cover all $1/4$-integral points.
+\end{remark}
+
+\subsection{Limits of the method}
+
+Section~\ref{sec:limits} proves three results that explain the shape of these proofs.
+
+The first concerns parity on single edges. A uniform positive lower bound on $\PEE(e)$ for edges with $x_e$ near $1/2$ would make the matching bias, the star averages, and the skipped bundles unnecessary. No such bound exists. In the statement, $\mu_z$ is the maximum-entropy spanning-tree law with marginals $z = \frac{n-1}{n}x$ and kernel $K_z$. For an edge $e = uv$ put $D := \delta(\{u, v\})$ and $\alpha_D := \sum_{f \in D} K_z(f, e)^2 / (z_e(1 - z_e))$, and let $\mu_3$ be the third largest eigenvalue on $D$ of the kernel conditioned on $e \notin T$.
+
+\begin{theorem}[Individual-edge parity obstruction]
+\label{thm:prism-obstruction}
+For every integer $n \ge 6$, there exists a point $x \in \SEP(n)$ (a subdivided triangular prism) with an edge $e = uv$ of weight $x_e = 1/2$ such that:
+\begin{enumerate}[label=(\roman*), leftmargin=2em]
+    \item under every spanning-tree distribution with marginals $z = \frac{n-1}{n}x$, $\PEE(e) \le \frac{10}{n}$;
+    \item under the maximum-entropy law $\mu_z$, $\PEE(e) \le \frac{15}{2n}$, and as $n \to \infty$ we have $\alpha_D \to 0$, $\mu_3 \to 1$, and $\det(I - 2K_z[D]) \to -1$.
+\end{enumerate}
+Mixing $x$ with an $\epsilon = n^{-3}$ fraction of the uniform complete-graph point produces $(2+\delta_n)$-atoms with strictly positive conductances on all edges of $K_n$ for which $\PEE(e) \to 0$ and $\det(I - 2K_z[D]) \to -1$ as $n \to \infty$.
+\end{theorem}
+
+The second concerns reductions to the half-integral case. Since half-integral points round with a factor below $1.457248$~\cite{Kurz2026HalfInt}, one might first replace $x \in \SEP(n)$ by a half-integral point $y \in H_{\mathrm{strict}}(n) := \SEP(n) \cap \{0, 1/2, 1\}^E$. The worst-case loss of this step is the \emph{fractional-to-half-integral domination constant}
+\[
+\Ghalf \;:=\; \sup_{n \ge 3,\; c \in \MET(n),\; c \cdot x^* > 0} \frac{\min_{y \in H_{\mathrm{strict}}(n)} c \cdot y}{\min_{x \in \SEP(n)} c \cdot x},
+\]
+where $\MET(n)$ is the set of nonzero symmetric functions on $E$ satisfying the triangle inequality (distances may be zero).
+
+\begin{theorem}[Fractional-to-half-integral domination lower bound]
+\label{thm:gamma-half}
+For every metric $c \in \MET(n)$, $\min_{y \in H_{\mathrm{strict}}(n)} c \cdot y = \frac{1}{2}\min_{M \in \mathcal{E}_4(n)} c \cdot M$, where $\mathcal{E}_4(n)$ is the set of Eulerian $4$-edge-connected spanning multigraphs on $n$ vertices. Moreover,
+\[
+\Ghalf \;\ge\; \frac{14}{13} \;\approx\; 1.076923.
+\]
+For every integer $L \ge 2$, there is an explicit strictly positive shortest-path metric on $8L + 3$ vertices with exact optima
+\[
+\min_{x \in \SEP} c \cdot x = 13L, \qquad I_3 = 23L - 1, \qquad E_4 = 28L - 2,
+\]
+where $I_3$ is the minimum cost of a $3$-edge-connected spanning multigraph. At $L = 8$ ($n = 67$), this attains $111/104 > 16/15$.
+\end{theorem}
+
+So a black-box reduction from general metric TSP to the half-integral case can beat $3/2$ only with a half-integral ratio strictly below $\frac{3/2}{14/13} = \frac{39}{28} \approx 1.392857$.
+
+The third is a sign property of optimal dual solutions. It holds for metric costs at any depth of the tight cuts.
+
+\begin{proposition}[Global nonnegativity of laminar metric vertex potentials]
+\label{prop:metric-potentials}
+Let $c \in \MET(n)$, let $x^* \in \arg\min_{x \in \SEP(n)} c \cdot x$ satisfy $\max_{e \in E} x^*_e < 1$, and let $(\pi, y, u = 0)$ be an optimal dual solution whose tight-cut support $\mathcal{L} = \{S : y_S > 0,\; 2 \le |S| \le n - 2\}$ is laminar.
+\begin{enumerate}[label=(\roman*), leftmargin=2em]
+    \item $\pi_v \ge 0$ for every vertex $v \in V$.
+    \item If $Q$ is a leaf $(2+\delta)$-atom of $x^*$ (defined in Section~\ref{sec:dual-potentials}), then $c_{uv} = \pi_u + \pi_v$ for every $uv \in E(Q) \cap \supp(x^*)$. Conversely, for every nonzero $\pi \in \R_{\ge 0}^Q$ there is a metric for which $x^*$ is LP-optimal and $c_{uv} = \pi_u + \pi_v$ on $E(Q)$.
+\end{enumerate}
+The triangle inequality cannot be dropped from~(i): without it, $\pi_v < 0$ occurs on $K_4$.
+\end{proposition}
+
+\subsection{Summary and organization}
+
+\Cref{tab:overview} compares the bounds with the closest earlier work. Section~\ref{sec:prelim} collects the tools: transfer-current kernels, spectral bounds on parity, capacity bounds for joint counts, and derandomization. Section~\ref{sec:atoms} proves \Cref{thm:atom-delta1,thm:atom-all-delta}. Sections~\ref{sec:exact-cuts}--\ref{sec:algorithm} prove \Cref{thm:exact-cuts}: first the hierarchy and the general repair scheme, then the explicit rates, then the algorithm. Section~\ref{sec:limits} proves the limits and lists open problems and the verification programs.
+
+\begin{table}[ht]
+\centering
+\caption{Main bounds and the closest earlier results. Tour bounds are factors relative to $c \cdot x$. All algorithms of this paper are deterministic, run in polynomial time, and allow any $n$ and any nesting depth.}
+\label{tab:overview}
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.0cm}>{\raggedright\arraybackslash}p{4.9cm}>{\raggedright\arraybackslash}p{4.9cm}@{}}
+\toprule
+Setting & Closest earlier bound & This paper \\
+\midrule
+Atoms, $\delta \ge 1$, any denominators & as for all of $\SEP(n)$ & $1777/1200 < 1.480834$ \\
+Atoms, $\delta > 0$, any denominators & as for all of $\SEP(n)$ & $\frac{3}{2} - \frac{11}{500}\cdot\frac{\delta}{2(2+\delta)}$ \\
+$1/3$-integral points & as for all of $\SEP(n)$ & $1.49975125$ \\
+$1/4$-integral points & as for all of $\SEP(n)$ & $1.4999911$ \\
+$\delta$-gapped, polygon-only hierarchy & as for all of $\SEP(n)$ & $\frac{3}{2} - 0.001085\cdot\frac{\delta}{2+\delta}$ \\
+$\delta$-gapped, general & as for all of $\SEP(n)$ & $\frac{3}{2} - 1.525 \cdot 10^{-10}\cdot\frac{\delta}{2+\delta}$ \\
+\midrule
+All of $\SEP(n)$ & $\frac{3}{2} - 2.18 \cdot 10^{-34}$~\cite{GurvitsKleinLeake2024}; $\frac{3}{2} - 2.786 \cdot 10^{-18}$ (preprint~\cite{Song2026}) & not addressed \\
+Half-integral points & $1.49776$~\cite{KleinTaziki2025}; $1.457248$~\cite{Kurz2026HalfInt} & $1.499986$ (weaker) \\
+Half-integral atoms, even $n$ & $1.476$~\cite{HaddadanNewman2019}; $1.4671$~\cite{KleinTaziki2025} & $1.480834$ (weaker) \\
+\midrule
+$\inf \PEE(e)$ for $x_e = 1/2$ & none known to us & $0$ \\
+Domination constant $\Ghalf$ & none known to us & at least $14/13$ \\
+\bottomrule
+\end{tabular}
+\end{table}

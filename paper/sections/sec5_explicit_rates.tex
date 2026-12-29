@@ -1,0 +1,278 @@
+\section{Explicit Rates: Thirds, Quarters, and General \texorpdfstring{$\delta$}{delta}-Gaps}
+\label{sec:explicit-rates}
+
+The constants in Section~\ref{sec:general-depth} are small because they must handle bundle masses arbitrarily close to $1/2$ and overlaps arbitrarily close to $1$. On a fixed denominator lattice neither occurs, and no forbidden labels are needed. The tight case is then a degree node with only three children, where the horizontal mass is just enough to carry the upward losses. We give such nodes a higher reduction rate, using the event that a child is the center of the sampled two-edge tree. Nodes with four or more children have horizontal mass to spare. This section proves \Cref{thm:exact-cuts}(i)--(ii) up to the algorithm and collects the rates in \Cref{tab:rates}.
+
+\subsection{Common discrete parity and inherited estimates}
+\label{sec:discrete-common}
+
+Three tools serve both thirds and quarters.
+
+\begin{lemma}[Discrete non-half parity and oriented split bounds]
+\label{lem:discrete-common}
+Let $e = uv$ be a merged horizontal bundle of mass $w$ at a degree node.
+\begin{enumerate}[label=(\roman*), leftmargin=2em]
+    \item If $w \in \{1/3, 2/3, 1/4, 3/4\}$, then $\PEE(e) > 0.02$.
+    \item Let $a := \max(w, 1 - w)$, and suppose $(A, B)$ is any unit split of $\delta(u)$ (in particular, the real exterior sides of a polygon child $u$). The event that $N_A = N_B = 1$ and $N_{\delta(v)} = 2$ has probability at least
+    \begin{equation}
+    \label{eq:three-count-discrete}
+    a^2 (2a - 1)^2 e^{-3}.
+    \end{equation}
+    In particular, this probability exceeds $0.0024$ when $w \in \{1/3, 2/3\}$, and exceeds $0.0069$ when $w \in \{1/4, 3/4\}$.
+    \item Suppose an unskipped bundle $e = uv$ is reduced at rate $\varrho$ (half on each orientation), that $\PEE(e) \ge \varrho$, and that the event $N_A = N_B = 1$, $N_{\delta(v)} = 2$ toward a polygon child $u$ has probability at least $\varrho_0 \in [0, \varrho]$. Thin that event to probability $\varrho_0$ and extend it to probability $\varrho$ inside the remaining even-even outcomes. Then the horizontal contribution of $e$ to $\E[I_u]$ is at most $(\varrho - \varrho_0/2) w$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), each star $\delta(u), \delta(v)$ has a compulsory unit mode and residual trace $1$, so $F_{\delta(u)}, F_{\delta(v)} \ge -e^{-2} > -0.136$. On $D = (\delta(u) \cup \delta(v)) \setminus e$, the trace $4 - 2w$ lies at distance at least $1/3$ from every odd integer (distance $1/3$ for $w \in \{1/3, 2/3\}$, distance $1/2$ for $w \in \{1/4, 3/4\}$). If $F_D < 0$, the nearest integers to the eigenvalues of $K[D]$ must sum to an odd integer, so $\sum_i \min(\lambda_i, 1 - \lambda_i) \ge 1/3$ and hence $-F_D \le e^{-2/3}$. By~\eqref{eq:pee-identity}, $\PEE(e) \ge (1 - 2(0.136) - e^{-2/3})/4 > 0.02$.
+
+For~(ii), work in the conditioning branch of Section~\ref{sec:general-depth} (probability $a = \max(w, 1 - w)$) on the untrimmed triple $(N_A, N_B, C')$ with no marks. Because the total conditional mean shift across the three coordinates is at most $1 - a$, every single coordinate has absolute mean deviation at most $1 - a$ from $1$ (giving $b_1 = a$), and every pair or triple has absolute mean deviation at most $2(1 - a)$ from its target (giving $b_2 = b_3 = 2a - 1$). In~\eqref{eq:simple-capacity} with $j = 3$, the product is $b_1 b_2 b_3 = a(2a - 1)^2$ for $l \in \{0, 3\}$ and $b_1^2 b_2 = a^2(2a - 1)$ for $l \in \{1, 2\}$. The first is smaller because $2a - 1 \le a$. Multiplying by the branch probability $a$ proves~\eqref{eq:three-count-discrete}. At $a = 2/3$, $\frac{4}{9}\cdot\frac{1}{9}\cdot e^{-3} = \frac{4}{81} e^{-3} > 0.0024$; at $a = 3/4$, $\frac{9}{16}\cdot\frac{1}{4}\cdot e^{-3} = \frac{9}{64} e^{-3} > 0.0069$ (certified in \texttt{verifiers/verify\_exact\_cuts.py}).
+
+For~(iii), the part of rate $\varrho_0 / 2$ toward $u$ has $N_A = N_B = 1$ (both sides odd) and contributes $0$ to $I_u$. The remaining $(\varrho - \varrho_0)/2$ toward $u$ and $\varrho/2$ toward $v$ contribute at most $\varrho - \varrho_0/2$ per unit.
+\end{proof}
+
+The center-of-triangle events need a lower bound on the probability that a sum of independent Bernoulli variables equals $1$.
+
+\begin{lemma}[Poisson--Binomial atom at $1$]
+\label{lem:pb-atom1}
+Let $X = \sum_{i=1}^k X_i$ be a sum of independent Bernoulli variables with mean $t = \E[X]$. If $t \in [2/3, 4/3]$ or $t \in [3/4, 3/2]$, then $\Prb(X = 1) > 1/3$.
+\end{lemma}
+
+\begin{proof}
+Fix $t \in [2/3, 3/2]$ and the number $k$ of variables. By compactness, $\Prb(X = 1)$ attains its minimum over $(p_1, \dots, p_k) \in [0, 1]^k$ with $\sum p_i = t$; choose a minimizer with the fewest coordinates in $(0, 1)$. For any two interior coordinates $p_1, p_2 \in (0, 1)$ with fixed sum $s = p_1 + p_2$, writing $q := p_1 p_2$ gives
+\[
+\Prb(X_1 + X_2 = 0) = 1 - s + q, \qquad \Prb(X_1 + X_2 = 1) = s - 2q,
+\]
+so $\Prb(X = 1)$ is affine in $q$ when all other coordinates are held fixed. If $p_1 \ne p_2$, then $q$ can move in both directions, so at a minimizer the affine function is constant in $q$. We could then decrease $q$ until $p_1$ or $p_2$ reaches $\{0, 1\}$ without changing the value, contradicting the choice of minimizer. Hence all interior coordinates are equal.
+
+After discarding zeros and renaming $k$, a minimizer has $m \in \{0, 1\}$ coordinates equal to $1$ (since $t \le 3/2 < 2$) and $k$ coordinates equal to $p = (t - m)/k \in [0, 1)$.
+\begin{itemize}[leftmargin=2em]
+    \item If $m = 1$, then $X = 1$ iff all $k$ fractional variables vanish, so $\Prb(X = 1) = (1 - (t - 1)/k)^k \ge 1 - (t - 1) = 2 - t \ge 1/2 > 1/3$.
+    \item If $m = 0$ and $k = 1$, then $\Prb(X = 1) = t \ge 2/3 > 1/3$.
+    \item If $m = 0$ and $k = 2$, then $\Prb(X = 1) = t(1 - t/2)$, which is concave on $[2/3, 3/2]$ and equals $4/9 > 1/3$ at $2/3$ and $3/8 > 1/3$ at $3/2$.
+    \item If $m = 0$ and $k \ge 3$, then $t \le 3/2 \le \frac{2k}{k + 1}$. Setting $z := t/k \in (0, 1/2]$ and using $\log(1 - z) \ge -z - \frac{z^2}{2(1 - z)}$ (by comparing Taylor series termwise) gives
+    \[
+    (k - 1)\log(1 - z) \;\ge\; -t + z - \frac{(k - 1)z^2}{2(1 - z)} \;=\; -t + z\,\frac{2 - (k + 1)z}{2(1 - z)} \;\ge\; -t,
+    \]
+    because $(k + 1)z = (k + 1)t / k \le 2$. Exponentiating yields $\Prb(X = 1) = t(1 - t/k)^{k-1} \ge t e^{-t}$. Since $t e^{-t}$ increases on $(0, 1]$ and decreases on $[1, \infty)$, its minimum on $[2/3, 3/2]$ occurs at an endpoint: both $\frac{2}{3} e^{-2/3} > 1/3$ and $\frac{3}{2} e^{-3/2} > 1/3$ are certified rationally in \texttt{verifiers/verify\_exact\_cuts.py}. \qedhere
+\end{itemize}
+\end{proof}
+
+Finally, the parity bounds inherited from higher nodes improve when all masses lie on a lattice.
+
+\begin{lemma}[Inherited parity factors on discrete lattices]
+\label{lem:discrete-inherited}
+Consider a degree-child oddness test (stripping one compulsory count inside its degree parent) or a polygon-side evenness test (for a polygon child with a degree parent), each yielding a residual count of original mean $1$ with even parity the costly outcome.
+\begin{enumerate}[label=(\roman*), leftmargin=2em]
+    \item Conditional on a higher degree-owner event at remaining external mass $t \in (0, U]$ (a positive multiple of the denominator unit), the costly-outcome probability is at most
+    \begin{equation}
+    \label{eq:deg-inh-discrete}
+    \frac{1 + \max\bigl(e^{-2(1-t)},\; (1 - 2t)_+\bigr)}{2}.
+    \end{equation}
+    \item Conditional on a higher polygon-owner event (with parameter $q$) that contributes a horizontal group of mass $h > 0$ at remaining external mass $t \ge h$, the count decomposes into an independent internal Bernoulli sum of mean $1 - t$, at most two independent horizontal link Bernoullis of masses summing to $h$, and (if $t - h > 0$, in which case only one parent link can contribute) one independent exterior Bernoulli of parameter $t - h \pm q$ (or identically $0$ if $t = h$). In particular:
+    \begin{itemize}[leftmargin=1.5em]
+        \item For $1/3$-integral points ($t \in \{1/3, 2/3\}$) at $q = 0.2$, every polygon-ancestor cost factor is at most $0.564$.
+        \item For $1/4$-integral points ($t \in \{1/4, 1/2, 3/4\}$) at $q = 0.116$, every polygon-ancestor cost factor is at most $0.57$.
+    \end{itemize}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), the internal count inside the child of the degree owner containing the descendant is an independent Bernoulli sum $Y$ of mean $1 - t \in [0, 1)$. Its parity sign satisfies $\E[(-1)^Y] \le e^{-2(1-t)}$ if positive, and $|\E[(-1)^Y]| \le 2(1 - t) - 1 = 1 - 2t$ if negative (at most one parameter exceeds $1/2$). Multiplying by the arbitrary sign ($\in [-1, 1]$) of the exterior count gives~\eqref{eq:deg-inh-discrete}.
+
+For~(ii), separating the child of the polygon owner that contains the descendant from its incident parent links and the polygon's exterior groups yields the stated independent factorization; all masses are multiples of the denominator unit because every polygon split is a real cut.
+\begin{itemize}[leftmargin=2em]
+    \item \emph{Thirds ($q = 0.2$):} At $t = 1/3$, necessarily $h = 1/3$ (one link) and $t - h = 0$, so the horizontal sign is $1 - 2(1/3) = 1/3$ and the internal sign (mean $2/3$) is at most $e^{-4/3}$, giving even probability $\le \frac{1}{2}(1 + \frac{1}{3} e^{-4/3}) < 0.564$. At $t = 2/3$, the internal mean is $1/3$ so the internal sign lies in $[0, e^{-2/3}]$. Either $h = 2/3$ via one link (sign $-1/3 \le 0$), or $h = 2/3$ via two links of $1/3$ each (sign $(1/3)^2 = 1/9$), or $h = 1/3$ via one link plus exterior $t - h = 1/3$ (sign $\le \frac{1}{3}(\frac{1}{3} + 2q)$). All yield even probability $\le \frac{1}{2}(1 + e^{-2/3}\max(\frac{1}{9}, \frac{1}{3}(\frac{1}{3} + 2q))) < 0.564$.
+    \item \emph{Quarters ($q = 0.116$):} At $t = 1/4$, $h = 1/4$ gives product $\le \frac{1}{2} e^{-3/2}$. At $t = 1/2$, any half link gives sign $0$; two quarter links give $(1/2)^2$; one quarter link plus exterior $1/4$ gives $\le \frac{1}{2}(\frac{1}{2} + 2q)$, multiplied by internal sign $\le e^{-1}$. At $t = 3/4$, the internal mean is $1/4$ (sign in $[0, e^{-1/2}]$): a single $3/4$ link gives negative sign, any $1/2$ link gives zero sign, and the only remaining positive case is one $1/4$ link plus exterior $1/2$ (exterior sign $\le 2q$), giving product $\le \frac{1}{2}(2q) e^{-1/2}$. All three cases give even probability $< 0.57$.
+\end{itemize}
+Every numerical comparison is certified in \texttt{verifiers/verify\_exact\_cuts.py}.
+\end{proof}
+
+\subsection{Thirds: \texorpdfstring{$1.49975125$}{1.49975125} for \texorpdfstring{$1/3$}{1/3}-integral points}
+\label{sec:thirds}
+
+Let $x \in \SEP(n) \cap \frac{1}{3}\Z^E$, so $\delta \ge 2/3$ and $r = \frac{\delta}{2(2+\delta)} \ge \frac{1}{8}$. Every bundle mass $w$ and upward mass $U$ at a degree node is a multiple of $1/3$ strictly below $1$, hence lies in $\{1/3, 2/3\}$ (or $0$ for $U$).
+
+Fix the parameters
+\[
+P := 0.0289, \qquad H := 0.01845, \qquad L := 0.013, \qquad q := 0.2, \qquad g_0 := 0.002.
+\]
+We assign reduction rate $P$ to all polygons (feasible since $P_0(0.2) > P$), rate $H$ to all three-child degree nodes ($m = 3$), and rate $L$ to all larger degree nodes ($m \ge 4$). No bundles are skipped: every bundle has $w \in \{1/3, 2/3\}$, so $\PEE(e) > 0.02 > H > L$ by \Cref{lem:discrete-common}(i).
+
+\begin{lemma}[Three-child center-of-triangle orientation for thirds]
+\label{lem:thirds-m3}
+At a three-child degree node of a $1/3$-integral point, every horizontal bundle $e = uv$ has mass $2/3$ and every child has upward mass $2/3$. For every child $u$ and every real polygon split $(A, B)$ of $\delta(u)$, the oriented event that $N_A = N_B = 1$ and $N_{\delta(v)} = 2$ has probability at least $1/54 > H$.
+\end{lemma}
+
+\begin{proof}
+The three horizontal bundles sum to $m - 1 = 2$ and each has mass $\le 2/3$, forcing all three bundles to have mass $2/3$, and hence $U_u = 2 - \frac{4}{3} = \frac{2}{3}$ at every child. Because the spanning tree on the three children drops one of the three bundles, the opposite bundle $vw$ is omitted (making $u$ the center of the sampled two-edge tree) with probability $1 - 2/3 = 1/3$.
+
+Conditional on $u$ being the center, the two chosen horizontal bundles $uv$ and $uw$ pick their parallel labels independently. On a real polygon split $(A, B)$ of $\delta(u)$, the mass of each bundle on side $A$ is a multiple of $1/3$ in $\{0, 1/3, 2/3\}$, so the side-$A$ hit proportions $p_1, p_2$ lie in $\{0, 1/2, 1\}$. Since $U_u = 2/3 < 1$ and $x(A) = x(B) = 1$, $p_1$ and $p_2$ cannot both be $0$ and cannot both be $1$; thus their sum lies in $\{1/2, 1, 3/2\}$, and $p_1(1 - p_2) + (1 - p_1)p_2 \ge 1/2$. (If $u$ is not a polygon child, no split is needed and we simply use the tree event itself.)
+
+Independently of the horizontal tree, the upward edges of $u$ (mass $2/3$) receive $0$ tree edges with probability at least $1 - 2/3 = 1/3$ by Markov's inequality. Conditional on zero upward hits at $u$, negative correlation and fixed total size imply that the upward count at $v$ (which has unconditional mean $2/3$) is a Bernoulli sum with mean $t \in [2/3, 4/3]$. By \Cref{lem:pb-atom1}, this upward count equals $1$ with probability $> 1/3$. On the intersection of these independent events, $N_A = N_B = 1$ and $N_{\delta(v)} = 1 + 1 = 2$, with total probability at least $\frac{1}{3} \cdot \frac{1}{2} \cdot \frac{1}{3} \cdot \frac{1}{3} = \frac{1}{54} > 0.01845 = H$.
+\end{proof}
+
+\begin{proposition}[Uniform horizontal saving for thirds]
+\label{prop:thirds-saving}
+Using full oriented rate $H$ on three-child degree nodes, subrate $0.0024$ (extended on even-even to $L$) on degree nodes with $m \ge 4$, and rate $P$ on polygons, every nonroot horizontal label of a $1/3$-integral point achieves expected saving at least $g_0 x_e = 0.002\, x_e$.
+\end{proposition}
+
+\begin{proof}
+Set $d := 0.01632$. By \Cref{lem:discrete-inherited}, every upward unit into a degree child or a degree-parent polygon child costs at most $d$: for polygon owners, $0.564 P < d$; for degree owners (maximum rate $H$ and $t \in \{1/3, 2/3\}$), $\max(\frac{2}{3}, \frac{1 + e^{-2/3}}{2}) H < d$.
+
+\emph{Degree Hall budgets:} At any degree node with $m \ge 3$ children, total upward mass is $2$. For any proper subset of $k$ children, the horizontal neighborhood has mass at least $k$ and total upward mass is at most $\frac{2}{3}k$ (since $U_u \le 2/3$). For all $m$ children, the horizontal neighborhood has mass $m - 1$ and total upward mass is $2$. Thus:
+\begin{itemize}[leftmargin=2em]
+    \item when $m = 3$, every horizontal bundle needs $H - d > 0.002 = g_0$ (since $\frac{2}{3}k \le k$ and $2 = m - 1$);
+    \item when $m \ge 4$, the ratio of upward mass to horizontal neighborhood is at most $\max(\frac{2}{3}, \frac{2}{m - 1}) = \frac{2}{3}$, so $L - \frac{2}{3} d > 0.002 = g_0$ suffices.
+\end{itemize}
+
+\emph{Polygon budgets:}
+\begin{itemize}[leftmargin=2em]
+    \item If a polygon $S$ has a three-child degree parent ($U = 2/3$), its horizontal edges use full oriented rate $H$ (costing $H/2$ per unit on the $4/3$ horizontal units) and its $2/3$ upward units cost at most $d$ each, giving total payment $\frac{4}{3}(H/2) + \frac{2}{3}d = \frac{2}{3}(H + d) < P - g_0$.
+    \item If $S$ has a degree parent with $m \ge 4$ ($U \in \{0, 1/3, 2/3\}$), \Cref{lem:discrete-common}(iii) gives horizontal payment at most $(2 - U)(L - 0.0012)$ plus upward payment $U d$. Checking the endpoints $U \in \{0, 2/3\}$ of this affine function verifies $(2 - U)(L - 0.0012) + U d \le P - g_0$.
+    \item If $S$ has a polygon parent, an interior child pays at most $P/2 < P - g_0$. An end child has larger horizontal side mass $a \in \{2/3, 1\}$. For $a = 1$, $H_q(1) = q$, so the payment is at most $q P + \max(H, B(q) P) < P - g_0$. For $a = 2/3$, \Cref{lem:polygon-inherited}(ii)--(iii) gives horizontal term $H_q(2/3) P = \frac{2}{3}(\frac{4}{9} + \frac{q}{3}) P$; on the inherited mass ($1/3$ on the $h = 2/3$ side and $2/3$ on the $h = 1/3$ side), a higher degree owner costs at most $\frac{2}{3} H$ (via $\max(h, 1-h) = 2/3$) and a higher polygon owner costs at most $0.566 P$ (verified via $\frac{1}{2}(1 + \frac{1}{3} e^{-2(2/3 - q)}) < 0.566$ and $\frac{1}{2}(1 + \frac{1}{3}(1 - \frac{4}{3} + 2q)) < 0.566$). Together, $H_q(2/3) P + \max(\frac{2}{3} H, 0.566 P) < P - g_0$.
+\end{itemize}
+All inequalities are certified in \texttt{verifiers/verify\_exact\_cuts.py}.
+\end{proof}
+
+As shown in Section~\ref{sec:algorithm}, absorbing the $(1 - 2/n)$ root factor and precision error via $g_0(1 - g_0) > 0.00199 \cdot 1.00001$ yields $g = 0.00199$ and tour ratio
+\[
+\frac{3}{2} - \frac{0.00199}{8} \;=\; \frac{3}{2} - 0.00024875 \;=\; 1.49975125,
+\]
+establishing \Cref{thm:exact-cuts}(i).
+
+\subsection{Quarters: \texorpdfstring{$1.4999911$}{1.4999911} for \texorpdfstring{$1/4$}{1/4}-integral points}
+\label{sec:quarters}
+
+Let $x \in \SEP(n) \cap \frac{1}{4}\Z^E$, so $\delta \ge 1/2$ and $r = \frac{\delta}{2(2+\delta)} \ge \frac{1}{10}$. (This includes all half-integral points, where $\delta \ge 1$ gives $r \ge 1/6$.) Every bundle mass $w$ lies in $\{1/4, 1/2, 3/4\}$, and every child upward mass $U$ lies in $\{0, 1/4, 1/2, 3/4\}$.
+
+Fix the unit rate $p := 0.0045$ and dimensionless parameters
+\[
+s := 2.265, \qquad R := 1.34, \qquad q := 0.116, \qquad \theta := 0.04.
+\]
+We assign rate $s p$ to polygons (feasible since $P_0(0.116) > s p$), fully oriented rate $R p$ to three-child degree nodes ($m = 3$), and rate $p$ (using even-even alone) to all unskipped bundles of degree nodes with $m \ge 4$.
+
+\paragraph{The $1/144$ center-of-triangle step for three-child quarter nodes.}
+At a three-child degree node, the three bundle masses sum to $2$ and each is in $\{1/4, 1/2, 3/4\}$, so the unordered triple of bundle masses must be $\{1/2, 3/4, 3/4\}$. On the two $3/4$-bundles, \Cref{lem:discrete-common}(ii) already guarantees an oriented split event of probability $> 0.0069 > 0.00603 = R p$. For the single half-mass bundle,~\eqref{eq:three-count-discrete} vanishes (since $2a - 1 = 0$), so we establish a direct center-of-triangle lower bound of $1/144$.
+
+\begin{lemma}[Center-of-triangle orientation for a three-child quarter half bundle]
+\label{lem:quarter-144}
+Let $e_1 = uv$ be the half-mass horizontal bundle ($w_1 = 1/2$) of a three-child degree node in a $1/4$-integral point, with third child $w$, so $x(uw) = x(vw) = 3/4$ and $U_u = U_v = 3/4$. For any real polygon split $(A, B)$ of $\delta(u)$, the oriented event that $N_A = N_B = 1$ and $N_{\delta(v)} = 2$ has probability at least
+\[
+\frac{1}{144} \;>\; 0.00694 \;>\; 0.00603 \;=\; R p.
+\]
+\end{lemma}
+
+\begin{proof}
+Because $e_3 = vw$ has mass $3/4$, the spanning tree on $\{u, v, w\}$ omits $e_3$ (making $u$ the center, selecting $e_1 = uv$ and $e_2 = uw$) with probability $1 - 3/4 = 1/4$.
+
+Conditional on $u$ being the center, let $a_1 := x(e_1 \cap A) \in \{0, 1/4, 1/2\}$ and $a_2 := x(e_2 \cap A) \in \{0, 1/4, 1/2, 3/4\}$, so the side-$A$ hit proportions of the independent label choices on $e_1$ and $e_2$ are $p_1 = 2a_1 \in \{0, 1/2, 1\}$ and $p_2 = \frac{4}{3} a_2 \in \{0, 1/3, 2/3, 1\}$. Since $x(A) = x(B) = 1$ and $U_u = 3/4$, the horizontal mass $a_1 + a_2$ on side $A$ must satisfy $1/4 = 1 - U_u \le a_1 + a_2 \le 1$. (In particular, $e_1$ and $e_2$ cannot both lie completely on $A$ or completely on $B$.) Exhaustive checking over all $10$ feasible pairs $(a_1, a_2)$ gives
+\[
+p_1(1 - p_2) + (1 - p_1) p_2 \;\ge\; \frac{1}{3}
+\]
+(minimum $1/3$, attained for instance at $(a_1, a_2) = (0, 1/4)$ with $p_1 = 0, p_2 = 1/3$ and at $(1/2, 1/2)$ with $p_1 = 1, p_2 = 2/3$; verified across all $10$ feasible pairs in \texttt{verifiers/verify\_exact\_cuts.py}). Thus the two chosen horizontal labels hit opposite sides of $(A, B)$ with probability at least $1/3$.
+
+Independently of the horizontal tree, the upward edges of $u$ (mass $U_u = 3/4$) receive $0$ tree edges with probability at least $1 - 3/4 = 1/4$ by Markov's inequality. Conditional on zero upward hits at $u$, negative correlation and fixed total size imply that the upward count at $v$ (unconditional mean $U_v = 3/4$) is a Bernoulli sum of mean $t \in [3/4, 3/2]$. By \Cref{lem:pb-atom1}, this upward count equals $1$ with probability $> 1/3$.
+
+Combining these independent events gives $N_A = N_B = 1$ and $N_{\delta(v)} = 1 + 1 = 2$ with probability at least
+\[
+\frac{1}{4} \cdot \frac{1}{3} \cdot \frac{1}{4} \cdot \frac{1}{3} \;=\; \frac{1}{144} \;>\; 0.00694 \;>\; 0.00603 \;=\; R p. \qedhere
+\]
+\end{proof}
+
+\paragraph{Quarter matching, high children, and the four-child exception.}
+At degree nodes with $m \ge 4$ children, we skip a bundle $e$ if and only if $\PEE(e) < p = 0.0045$. By \Cref{lem:discrete-common}(i), every skipped bundle necessarily has mass $w = 1/2$.
+
+\begin{lemma}[Quarter matching, high children, and no four-child skips]
+\label{lem:quarter-matching}
+At a degree node of a $1/4$-integral point:
+\begin{enumerate}[label=(\roman*), leftmargin=2em]
+    \item Every skipped bundle $e = uv$ ($\PEE(e) < 0.0045$) has $w = 1/2$, $L = [e, D] < 0.01$, $\Var N_D < 0.02$, and $U_u, U_v \le 1/2$. Skipped bundles form a matching.
+    \item Call a child \emph{high} if it is incident to a skipped bundle and has $U = 1/2$. No two high children share an unskipped horizontal bundle, and every inherited upward unit at a high child sees that child odd with probability at most $0.52$.
+    \item No degree node with $m = 3$ or $m = 4$ children contains a skipped bundle.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), let $e = uv$ be skipped, so $w = 1/2$ and $\tr(K[D]) = 3$. By~\eqref{eq:pee-identity}, $-F_D > 1 - 2(0.136) - 4(0.0045) > e^{-0.4}$, so the sum $m_* := \sum_i \min(\lambda_i, 1 - \lambda_i)$ on $K[D]$ satisfies $m_* < 0.2$. Because $\tr(K[D]) = 3$ and the nearest integers sum to an odd integer, they sum to $3$, so the total deficit $p_*$ on the three leading modes equals the tail trace $t_*$, giving $p_* = t_* = m_* / 2$. By~\eqref{eq:L-pt-bound} at $w = 1/2$, $L \le \frac{1}{2} p_* + \frac{1}{2} t_* = m_* / 2$.
+
+At each star $\delta(u)$, the spectral measure at coordinate $e$ has mean $1/2$ and variance $L_u = [e, \delta(u) \setminus e]$, so the same variance decomposition as in \Cref{prop:matching-011} gives $r_u \ge \frac{1}{2} - 2 L_u$. When $F_{\delta(u)} < 0$, all residual eigenvalues are below $1/2$, so $-F_{\delta(u)} \le (1 - 2r_u) e^{-1} \le 4 L_u e^{-1}$ (and symmetrically for $v$). Summing over $u, v$ yields
+\[
+4\,\PEE(e) \;\ge\; 1 - e^{-2 m_*} - 4 L e^{-1} \;\ge\; 1 - e^{-2 m_*} - 2(0.368) m_*.
+\]
+Concavity and endpoint checks at $m_* = 0.02$ and $m_* = 0.20$ in \texttt{verifiers/verify\_exact\_cuts.py} force $m_* < 0.02$, hence $L < 0.01$ and $\Var N_D \le m_* < 0.02$. By the electrical comparison of \Cref{lem:three-terminal} (already strictly tighter than the $0.06$ bound in \Cref{prop:matching-011}), skipped bundles form a matching. Conditioning on $e \notin T$, the horizontal star of $u$ still contains at least one edge, so $(2 - U_u - 1/2) + L/(1/2) \ge 1$, giving $U_u \le 1/2 + 2L < 0.52$; on the quarter lattice, this forces $U_u \le 1/2$ (and symmetrically $U_v \le 1/2$).
+
+For~(ii), let $u$ be a high child ($U_u = 1/2$ with incident skip $e$). Its horizontal star excluding $e$, $H_u' := \delta(u)_{\mathrm{hor}} \setminus e$, has unconditional mean $2 - 1/2 - 1/2 = 1$. Conditioned on $e \notin T$, $N_{H_u'} \ge 1$ almost surely and has mean $1 + 2 L_u < 1.02$, so $\Var(N_{H_u'} \mid e \notin T) \le \E[N_{H_u'} - 1 \mid e \notin T] < 0.02$ (for any integer variable $\ge 1$, every residual Bernoulli parameter beyond its unit mode sums to at most $0.02$). Passing back to the unconditioned law adds at most the mean shift $2L_u < 0.02$, giving $\Var(N_{H_u'}) < 0.04$. If two high children $u, v$ shared an unskipped bundle $f$ (of mass $w_f \in \{1/4, 1/2, 3/4\}$), then $H_u' \cap H_v' = \{f\}$ has variance $w_f(1 - w_f) \ge 3/16 = 0.1875$, whereas for any two sets $A, B$ in a projection determinantal process,
+\begin{align*}
+\Var(N_{A \cap B}) \;=\; [A \cap B, (A \cap B)^c]
+&\;\le\; [A \cap B, A^c] + [A \cap B, B^c] \\
+&\;\le\; \Var(N_A) + \Var(N_B) \;<\; 0.08 \;<\; 0.1875,
+\end{align*}
+a contradiction. Thus high children form an independent set in the usable horizontal graph. The full horizontal star $H_u = H_u' \cup \{e\}$ has parity expectation $F_{H_u} = \frac{1}{2}(F_{H_u'}^{\mathrm{out}} - F_{H_u'}^{\mathrm{in}})$. Because $N_{H_u'}$ is stochastically ordered between $e \notin T$ and $e \in T$ with mean difference $[e, H_u']/(1/4) = 4 L_u$, we have $|F_{H_u'}^{\mathrm{out}} - F_{H_u'}^{\mathrm{in}}| \le 2(4 L_u) = 8 L_u$, and hence $|F_{H_u}| \le 4 L_u < 0.04$. Since the horizontal star $H_u$ is independent of all upward edges of $u$, every inherited upward reduction sees $u$ odd with probability at most $(1 + 0.04)/2 = 0.52$.
+
+For~(iii), $m = 3$ has no skips because the other two horizontal bundles both meet $e$ (so $L = 1/4 > 0.01$). Suppose $m = 4$ has a skipped bundle $e = uv$, and let $f = ab$ be the unique horizontal bundle disjoint from $e$. Then $w_e(1 - w_e) = 1/4 = [e, D] + [e, f] < 0.01 + [e, f]$, so $[e, f] > 0.24$. Since $[e, f] \le \Var(N_f) = w_f(1 - w_f)$ and $3/16 = 0.1875 < 0.24$, this forces $w_f = 1/2$. Also $[f, \{e, f\}^c] \le w_f(1 - w_f) - [e, f] < 0.01$, so $f$ also has transfer-current energy $< 0.01$ to its adjacent horizontal edges. Conditioning on $f \notin T$ at endpoints $a, b$ therefore gives $U_a, U_b \le 1/2$ by the exact same argument as in~(i). Since $U_u + U_v + U_a + U_b = 2$ and all four are $\le 1/2$, all four equal $1/2$. Hence each of the four horizontal stars excluding its own bundle in $\{e, f\}$ has variance $< 0.04$ (by the proof of~(ii), which used only $U = 1/2$ and energy $< 0.01$, not that $f$ itself failed the $\PEE$ test). By the intersection variance bound above, no horizontal edge can exist between $\{u, v\}$ and $\{a, b\}$, contradicting connectivity of the degree node.
+\end{proof}
+
+\begin{proposition}[Quarter repair budgets and centered saving]
+\label{prop:quarter-budgets}
+Under the quarter reduction parameters ($p = 0.0045$, $s = 2.265$, $R = 1.34$, $q = 0.116$, $\theta = 0.04$), every polygon horizontal unit saves at least $\theta p$, every degree node satisfies fractional Hall's inequalities with capacity $(1 - \theta) p w$ on each unskipped bundle, and every nonroot exact shore satisfies $-\E[s(\delta(S'))] \ge b := 0.04 p = 0.00018$.
+\end{proposition}
+
+\begin{proof}
+Work in units of $p$. By \Cref{lem:discrete-inherited}, every upward unit into a degree child or degree-parent polygon child costs at most $0.57 s$ from a polygon ancestor and at most $\max(0.75, \frac{1 + e^{-1/2}}{2}) R < 0.57 s$ from a degree ancestor; thus each quarter-unit ($1/4$) of upward mass has demand at most $0.57 s / 4 < 0.323$. At a high child ($U = 1/2$), \Cref{lem:quarter-matching}(ii) lowers the upward demand to at most $0.52 s / 2 < 0.59$ (instead of $2 \cdot 0.323 = 0.646$).
+
+\emph{Polygon budgets:} A polygon child of a polygon parent pays at most $s/2 < s - \theta$ (interior) or $0.34 s + \max(R, B(q) s) < s - \theta$ (end, since $H_{0.116}(a) < 0.34$ on $[1/2, 1]$). A polygon child of a degree parent with upward mass $U \in \{0, 1/4, 1/2, 3/4\}$ pays at most $(2 - U)\max(1, R/2) + 4 U (0.323) < s - \theta$ (checked at endpoints $U \in \{0, 3/4\}$; note that a three-child degree parent uses full oriented rate $R$, costing $R/2$ horizontally, while $m \ge 4$ costs at most $1$ horizontally).
+
+\emph{Degree Hall budgets:} At $m = 3$, there are no skips (\Cref{lem:quarter-matching}(iii)) and every proper subset of $k$ children has upward mass at most $\frac{3}{4}k$ and horizontal neighborhood $\ge k$, while the full set has upward mass $2$ and neighborhood $2$; hence $4(0.323) + \theta < R$ suffices.
+
+At $m \ge 4$, give each unskipped bundle capacity $(1 - \theta) w = 0.96 w$.
+\begin{itemize}[leftmargin=2em]
+    \item \emph{All $m$ children or $m - 1$ children:} The original horizontal neighborhood has mass $m - 1$. Omitting skipped bundles costs at most $0.5 \lfloor m/2 \rfloor$ for $m \ge 5$ and $0$ for $m = 4$ (by \Cref{lem:quarter-matching}(iii)). For every $m \ge 4$, $0.96(m - 1 - \frac{1}{2}\lfloor m/2 \rfloor \ind_{m \ge 5}) \ge 8(0.323)$ covers the maximum total demand of all children (checked for $m = 4, \dots, 8$ and trivial for $m \ge 9$).
+    \item \emph{Subset $W$ of $k$ children with $|W^c| \ge 2$:} Because $W^c$ has size $m - k \ge 2$, the cut slack on $W^c$ gives $x_H(E(W^c)) \le m - k - 1 - 1/4$ (since $x(\delta(W^c)) \ge 5/2$), so the original horizontal neighborhood of $W$ has mass at least $k + 1/4$ (for $k \ge 2$). If $k \ge 7$, even subtracting $k/2$ for skips leaves usable mass at least $k/2 + 1/4 \ge 7/2$, and $0.96(7/2) > 8(0.323)$ covers all demand.
+    \item \emph{Subset $W$ of $1 \le k \le 6$ children with $|W^c| \ge 2$:} Represent $W$ by the multiset of pairs $(i_u, b_u)$ where $U_u = i_u / 4$ ($i_u \in \{0, 1, 2, 3\}$) and $b_u \in \{0, 1\}$ indicates an incident skip (forbidding $b_u = 1$ when $i_u = 3$ by \Cref{lem:quarter-matching}(i)), with $u := \frac{1}{4}\sum i_u \le 2$. Let $\ell := \sum b_u$, $a := \sum \ind_{i_u = 2, b_u = 1}$ (number of high children in $W$), and $H := 2k - u - \ell/2$ (sum of usable horizontal degrees of $W$). The usable horizontal neighborhood mass of $W$ is at least
+    \[
+    M(W) \;:=\; \max\!\left\{\frac{H}{2},\;\; a,\;\; H - \frac{3}{8}\bigl(k(k - 1) - a(a - 1)\bigr),\;\; \ind_{k \ge 2}\left(k + \frac{1}{4} - \frac{\ell}{2}\right) + \ind_{k = 1} H\right\}.
+    \]
+    Here $H/2$ counts each internal bundle twice and each boundary bundle once; $a$ holds because the $a$ high children each have usable horizontal degree $1$ and form an independent set in the usable graph (\Cref{lem:quarter-matching}(ii)), so their usable stars are pairwise disjoint; the third term subtracts at most $3/4$ for each of the at most $\frac{1}{2}(k(k-1) - a(a-1))$ usable pairs inside $W$ not both high (since every bundle has mass $\le 3/4$); and the fourth term subtracts at most $\ell/2$ from $k + 1/4$ (for $k \ge 2$). The total demand of $W$ is $D(W) = \sum_{u \in W} (0.59 \cdot \ind_{i_u = 2, b_u = 1} + 0.323 i_u \cdot \ind_{\neg(i_u = 2, b_u = 1)})$. Exhaustive exact rational evaluation across all $1{,}220$ feasible multisets in \texttt{verifiers/verify\_exact\_cuts.py} confirms $\max_W D(W)/M(W) = \frac{2149}{2250} < 0.96 = 1 - \theta$.
+\end{itemize}
+Finally, every degree child has at least $1$ usable horizontal unit (since $2 - U - w_{\mathrm{skip}} \ge 2 - 1/2 - 1/2 = 1$ when skipped, and $2 - U \ge 5/4 > 1$ when unskipped), and every proper polygon interval has a horizontal unit link. Thus $-\E[s(\delta(S'))] \ge 0.04 p = b$ on every nonroot exact shore.
+\end{proof}
+
+By \Cref{lem:centering}(ii), $b = 0.04 p = 0.00018$ gives $\frac{b}{2 + b} > 0.000089 \cdot 1.00001$, yielding $g = 0.000089$ after Section~\ref{sec:algorithm}'s precision reserve and tour ratio
+\[
+\frac{3}{2} - \frac{0.000089}{10} \;=\; \frac{3}{2} - 0.0000089 \;=\; 1.4999911
+\]
+for all $1/4$-integral points (and saving $0.000089 / 6$ on half-integral points at $\delta = 1$), proving \Cref{thm:exact-cuts}(ii).
+
+\subsection{General \texorpdfstring{$\delta$}{delta}-gapped points and summary of rates}
+\label{sec:general-rates}
+
+For an arbitrary $\delta$-gapped subtour point ($\delta > 0$), \Cref{prop:general-budgets} and \Cref{lem:centering}(ii) yield
+\begin{gather*}
+b \;=\; 0.992\,\theta p \;=\; 0.992 \times 0.00084 \times 7.4 \times 10^{-7}, \\
+\frac{b}{2 + b} \;=\; \frac{24087}{78125000024087} \;>\; 3.05 \times 10^{-10} \cdot 1.00001.
+\end{gather*}
+Hence after the deterministic approximation reserve of Section~\ref{sec:algorithm}, we obtain $g = 3.05 \times 10^{-10}$ and tour saving
+\[
+r g \;=\; \frac{\delta}{2(2+\delta)} \cdot 3.05 \times 10^{-10} \;=\; 1.525 \times 10^{-10} \cdot \frac{\delta}{2 + \delta}.
+\]
+For any $1/k$-integral point $x \in \SEP(n) \cap \frac{1}{k}\Z^E$ ($k \ge 2$), $k x(\delta(S)) = 2k|S| - 2k x(E(S))$ is even for every $S \subset V$, so $\delta \ge 2/k$, giving $\frac{\delta}{2(2 + \delta)} \ge \frac{1}{2(k + 1)}$ and tour saving at least $\frac{1.525 \times 10^{-10}}{k + 1}$. This completes all rate bounds of \Cref{thm:exact-cuts}, summarized in \Cref{tab:rates}.
+
+\begin{table}[t]
+\centering
+\caption{Rounding rates in \Cref{thm:exact-cuts}, valid at every nesting depth.}
+\label{tab:rates}
+\small
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Domain & Raw saving & Certified $g$ & Tour saving below $3/2$ \\
+\midrule
+General $\delta$-gapped ($\delta > 0$) & $b = 0.992\,\theta p$ & $3.05 \times 10^{-10}$ & $1.525 \times 10^{-10}\,\delta/(2+\delta)$ \\
+Every $1/k$-integral point ($k \ge 2$) & $b = 0.992\,\theta p$ & $3.05 \times 10^{-10}$ & $1.525 \times 10^{-10}/(k+1)$ \\
+Quarters ($1/4$-integral, $\delta = 1/2$) & $b = 0.04 p$ & $0.000089$ & $0.0000089$ (ratio $1.4999911$) \\
+Halves ($1/2$-integral, $\delta = 1$) & $b = 0.04 p$ & $0.000089$ & $0.000089 / 6$ \\
+Thirds ($1/3$-integral, $\delta = 2/3$) & $g_0 = 0.002$ & $0.00199$ & $0.00024875$ (ratio $1.49975125$) \\
+Polygon-only hierarchy ($\delta > 0$) & $g_0 = 0.00218$ & $0.00217$ & $0.001085\,\delta/(2+\delta)$ \\
+\bottomrule
+\end{tabular}
+\end{table}

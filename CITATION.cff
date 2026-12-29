@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use this manuscript or its verification scripts, please cite it as below."
+title: "Explicit Rounding for Metric TSP on Subtour Points with a Cut Gap"
+type: software
+authors:
+  - family-names: "Kurz"
+    given-names: "James"
+    email: "james.kurz@gmail.com"
+    orcid: "https://orcid.org/0009-0005-1784-7675"
+date-released: "2026-12-29"
+version: "1.0.0"
+license: "CC-BY-4.0"
+doi: "10.5281/zenodo.25736461"
+url: "https://doi.org/10.5281/zenodo.25736461"
+repository-code: "https://github.com/jameskurz-personal/gapped-subtour-rounding"
+keywords:
+  - "metric TSP"
+  - "subtour elimination polytope"
+  - "spanning tree distributions"
+  - "transfer-current kernel"
+  - "real-stable polynomials"
+  - "derandomization"
+  - "half-integral domination"
+abstract: >-
+  Deterministic polynomial-time rounding for metric TSP on rational subtour points
+  whose cuts above 2 have value at least 2 + delta. The factor is 1777/1200 for
+  delta >= 1 without proper minimum cuts. With minimum cuts nested to any depth it is
+  1.49975125 for 1/3-integral points, 1.4999911 for 1/4-integral points, and
+  3/2 - 1.525e-10 * delta/(2+delta) in general. The paper also proves that edgewise
+  parity can vanish, that passing to half-integral points can cost a factor of at
+  least 14/13, and that laminar metric vertex potentials are nonnegative when no
+  edge of the optimal point has value 1.

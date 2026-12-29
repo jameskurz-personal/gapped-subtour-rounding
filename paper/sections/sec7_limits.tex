@@ -1,0 +1,181 @@
+\section{Limits of the Method}
+\label{sec:limits}
+
+The proofs above average parity over stars or skip a matching of bad bundles, and they round $x$ directly. This section shows why two simpler plans fail: a parity bound on every single edge (\Cref{thm:prism-obstruction}), and a lossless passage through half-integral points (\Cref{thm:gamma-half}). It also proves the sign property of vertex potentials (\Cref{prop:metric-potentials}). Open problems, declarations, and the list of verification programs follow.
+
+\subsection{The subdivided triangular prism obstruction: Proof of \texorpdfstring{\Cref{thm:prism-obstruction}}{Theorem 1.4}}
+\label{sec:prism}
+
+If one keeps only the projection-matrix constraints and forgets the graph, $\PEE(e) = 0$ is already attained at $n = 41$. Take $q = 40/41$, $p = 2q - 3/2$ (so $x_e = p/q = 37/80$), and index $D = \delta(\{u, v\})$ by four coordinates $U_1, U_2, V_1, V_2$. Let $K[D]$ be the rank-$3$ orthogonal projection onto $\mathrm{span}\{e_{U_1}, e_{V_1}, (e_{U_2} + e_{V_2})/\sqrt{2}\}$, coupled to $e$ via $k = 0$ (checked in \texttt{verifiers/verify\_atoms.py}). Then each star has trace $2q$ and $F_{\delta(u)} = F_{\delta(v)} = 0$, while $K[D]$ has eigenvalues $(1, 1, 1, 0)$, giving $F_D = -1$ and $\PEE(e) = 0$. The subdivided triangular prism approaches the same spectrum inside $\SEP(n)$.
+
+Fix $n \ge 6$. Define a graph on six base vertices $\{u, v, a, b, s, t\}$ together with $n - 6$ internal vertices forming a path $P_{st}$ from $s$ to $t$ of length $L := n - 5$. Define $x \in [0, 1]^E$ by assigning weight $1/2$ to each of the six edges of the two triangles $uvt$ and $abs$, and weight $1$ to the two matching edges $ua, vb$ and to every edge of $P_{st}$. Every vertex has weighted degree $2$, the support is simple, and every proper cut has value at least $2$ (a cut splitting both triangles costs at least $2$; splitting one triangle costs $1$ inside plus at least $1$ on $\{ua, vb, P_{st}\}$; separating the two triangles costs $3$; isolating an internal subpath of $P_{st}$ costs $2$). Thus $x \in \SEP(n)$ with $x_{uv} = 1/2$.
+
+\begin{proof}[Proof of \Cref{thm:prism-obstruction}]
+Let $T$ be any random spanning tree with edge marginals $z = qx$, where $q = (n-1)/n$. Define three events:
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+    \item $E_1$: at least one of $ua, vb$ is absent from $T$. By the union bound, $\Prb(E_1) \le 2(1 - q) = \frac{2}{n}$.
+    \item $E_2$: the path $P_{st}$ is completely intact ($P_{st} \subseteq T$). Since $T$ is connected, $P_{st}$ can miss at most one edge, so $\Prb(P_{st} \text{ broken}) = \E[|P_{st} \setminus T|] = L(1 - q) = \frac{n - 5}{n}$ and $\Prb(E_2) = \frac{5}{n}$.
+    \item $E_3$: letting $N := |T \cap \{uv, ab\}|$, the event $N \ne 1$. We have $\E[N] = q = 1 - \frac{1}{n}$, and $\{N = 2\} \subseteq E_1$ (otherwise $u, v, a, b$ contain a $4$-cycle), so $\Prb(N = 0) = \frac{1}{n} + \Prb(N = 2) \le \frac{3}{n}$ and $\Prb(E_1 \cup \{N \ne 1\}) = \Prb(E_1 \cup \{N = 0\}) \le \frac{5}{n}$.
+\end{enumerate}
+Outside $E_1 \cup E_2 \cup \{N = 0\}$, both $ua, vb$ lie in $T$, $P_{st}$ has a single missing edge, and $N = 1$. Removing the two pendant fragments of $P_{st}$ leaves a spanning tree on $\{u, v, a, b, s, t\}$ containing $ua, vb$, one edge of $\{uv, ab\}$, and hence exactly one spoke in $\{ut, vt\}$ and one spoke in $\{as, bs\}$. Consequently, one of $u, v$ receives the single spoke to $t$ and the other does not, forcing $\deg_T(u)$ and $\deg_T(v)$ to have opposite parity. Thus
+\[
+\PEE(uv) \;\le\; \Prb(E_1) + \Prb(N = 0) + \Prb(E_2) \;\le\; \frac{2}{n} + \frac{3}{n} + \frac{5}{n} \;=\; \frac{10}{n},
+\]
+proving~(i).
+
+For~(ii), the unique maximum-entropy law $\mu_z$ is invariant under the automorphism swapping the two triangles ($u \leftrightarrow a$, $v \leftrightarrow b$, $t \leftrightarrow s$, reversing $P_{st}$). On $E_2 \setminus (E_1 \cup \{N = 0\})$, the reduced tree on $\{u, v, a, b, s, t\}$ uses exactly one spoke from $\{ut, vt, as, bs\}$; only when that spoke lies in $\{as, bs\}$ can $u, v$ have the same parity, which by symmetry has probability at most $\frac{1}{2}\Prb(E_2) = \frac{5}{2n}$. Hence $\PEE(uv) \le \frac{2}{n} + \frac{3}{n} + \frac{5}{2n} = \frac{15}{2n}$. As $n \to \infty$, on the complement of the $O(1/n)$ exception events we have $|T \cap D| = 3$ and $|T \cap \{ut, vt\}| = 1$. Since $1 - p = 1 - q/2 \ge 1/2$, conditioned on $uv \notin T$ the four-dimensional block $K_{\mathrm{out}}[D]$ (which always has $\mu_1 = \mu_2 = 1$) has trace tending to $3$ and $\Prb_{\mathrm{out}}(|T \cap D| = 4) \to 0$, forcing $\mu_3 \to 1$. Similarly, $F_D = 2\Prb(|T \cap D| \text{ even}) - 1 \to -1$. For the energy fraction $\alpha_D := \|K[D, uv]\|_2^2 / (p(1 - p))$, each unit edge $f \in \{ua, vb\}$ has $\sum_{j \ne f} K_{fj}^2 = q(1 - q) = O(1/n)$, while $\Var(\ind_{ut} + \ind_{vt}) \to 0$ implies $K_{ut, uv}^2 + K_{vt, uv}^2 = -\Cov(\ind_{ut} + \ind_{vt}, \ind_{uv}) \to 0$ by Cauchy--Schwarz; hence $\alpha_D \to 0$.
+
+Finally, mixing $x$ with the uniform complete-graph point $U_{ij} = 2/(n-1)$ in proportion $\epsilon = n^{-3}$ gives a $(2 + \delta_n)$-atom $x' = (1 - \epsilon)x + \epsilon U$ with strictly positive conductances on all of $K_n$. Letting $Z$ count selected non-prism edges and $G$ count missing edges on $P_{st}$ under $\mu_{qx'}$, we have $\E[Z] \le \epsilon q n = O(n^{-2})$, $\E[G] = \frac{n-5}{n} + O(n^{-2})$, and $G \le 1 + Z$ deterministically, so $\Prb(G = 0) \le \E[1 - G + Z] = O(1/n)$. Repeating the union bound gives $\PEE(uv) = O(1/n) \to 0$ and $\det(I - 2 K_{qx'}[D]) \to -1$.
+\end{proof}
+
+Collapsing $P_{st}$ into a single effective edge of conductance $l$ gives an exact algebraic solution for $\mu_z$ in $\Q[r]$, where $r > 0$ is the unique positive root of $3(n-1)r^2 + (n^2 - 9)r - 6(n+1) = 0$, with $h = r + \frac{n+1}{2}$ on $ua, vb$, $r$ on the four spokes, $1$ on $uv, ab$, and $l = \frac{10hr}{(n-5)(2h+r)}$. \Cref{tab:prism-witnesses} records certified values checked over all $75$ reduced spanning trees in \texttt{verifiers/verify\_atoms.py}.
+
+\begin{table}[t]
+\centering
+\caption{Certified exact values (truncated down to six decimals) for the subdivided triangular prism under $\mu_z$, verified in $\Q[r]$ by \texttt{verifiers/verify\_atoms.py}.}
+\label{tab:prism-witnesses}
+\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$n$ & $\alpha_D$ & $\mu_3$ & $\PEE^{\mathrm{out}}$ & $P_{\mathrm{OO}}^{\mathrm{in}}$ & $\PEE$ \\
+\midrule
+$20$ & $0.290943$ & $0.873241$ & $0.100384$ & $0.179841$ & $0.138126$ \\
+$30$ & $0.207046$ & $0.916127$ & $0.076904$ & $0.129463$ & $0.102307$ \\
+$41$ & $0.156704$ & $0.938810$ & $0.060515$ & $0.098650$ & $0.079118$ \\
+$100$ & $0.067669$ & $0.974985$ & $0.027798$ & $0.043110$ & $0.035377$ \\
+$1000$ & $0.006976$ & $0.997499$ & $0.002977$ & $0.004481$ & $0.003728$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Fractional-to-half-integral domination: Proof of \texorpdfstring{\Cref{thm:gamma-half}}{Theorem 1.5}}
+\label{sec:gamma}
+
+For any integer $k \ge 2$ and metric $c \in \MET(n)$, let $F_k$ be the minimum cost of a nonnegative vector covering every proper cut to at least $k$, let $I_k$ be the integer minimum ($k$-edge-connected spanning multigraph), and let $E_4$ be the minimum cost of an Eulerian $4$-edge-connected spanning multigraph.
+
+\begin{lemma}[Metric equivalence via Lov\'asz Eulerian splitting-off]
+\label{lem:e4-equiv}
+For every symmetric metric $c \in \MET(n)$ ($n \ge 3$), $F_k = \frac{k}{2} \min_{x \in \SEP(n)} c \cdot x$ and $\min_{y \in H_{\mathrm{strict}}(n)} c \cdot y = \frac{1}{2} E_4$. Moreover, if $c$ is the shortest-path metric of a weighted connected graph $H$, then $F_k, I_k, E_4$ are attained by vectors supported on $E(H)$.
+\end{lemma}
+
+\begin{proof}
+Let $M$ be an Eulerian multigraph whose cuts all have value at least an even integer $K$, and suppose some vertex $v$ has $\deg_M(v) > K$. By submodularity of cuts, any two intersecting proper subsets $S, T \subset V \setminus \{v\}$ with $M(\delta(S)) = M(\delta(T)) = K$ have $M(\delta(S \cup T)) = K$ (and $S \cup T \ne V \setminus \{v\}$ since $\deg_M(v) > K$). Thus the inclusion-maximal tight shores avoiding $v$ are pairwise disjoint, and none can contain all neighbors of $v$. Choosing two edges $vu, vw$ whose endpoints $u, w$ do not lie in a common tight shore avoiding $v$ and replacing $vu, vw$ by $uw$ (discarding loops) reduces $\deg_M(v)$ by $2$, preserves parity and $K$-edge-connectivity (any cut losing $2$ had even value $\ge K + 2$), and does not increase metric cost~\cite{Lovasz1976}. Setting $K = 4$ gives $E_4 = 2 \min_{y \in H_{\mathrm{strict}}(n)} c \cdot y$ (note $y_e \le 1$ follows from pair cuts and degree $2$ for $n \ge 3$). Scaling a rational $F_k$ optimum by an even denominator gives $F_k = \frac{k}{2}\min_{x \in \SEP(n)} c \cdot x$~\cite{GoemansBertsimas1993}. Expanding non-edges along shortest paths proves the support claim.
+\end{proof}
+
+Consider the $8$-vertex core on $V_0 = \{0, 1, 2, 3, 4, 6, A, B\}$ with $12$ edges partitioned into five \emph{marked} edges $\{01, 36, 2B, 4A, AB\}$ and seven half edges, with lengths $c_0$ and cut-LP weights $x_0$ listed in \Cref{tab:core-graph}. For any integer $L \ge 2$, scale all $12$ lengths by $L$ and replace each marked edge $e$ by a path of $c_0(e) L$ unit-length edges, giving $n(L) = 8 + 2(L - 1) + 3(2L - 1) = 8L + 3$ vertices equipped with the strictly positive integer shortest-path metric $c_L$.
+
+\begin{table}[t]
+\centering
+\caption{The eight-vertex core generating the $(8L+3)$-vertex positive path-metric family.}
+\label{tab:core-graph}
+\small
+\begin{tabular}{@{}l|ccccc|ccccccc@{}}
+\toprule
+Edge & $01$ & $36$ & $2B$ & $4A$ & $AB$ & $03$ & $04$ & $16$ & $1B$ & $24$ & $26$ & $3A$ \\
+\midrule
+Length $c_0$ & $1$ & $1$ & $2$ & $2$ & $2$ & $1$ & $2$ & $1$ & $1$ & $2$ & $2$ & $1$ \\
+Cut-LP $x_0$ & $1$ & $1$ & $1$ & $1$ & $1$ & $1/2$ & $1/2$ & $1/2$ & $1/2$ & $1/2$ & $1/2$ & $1/2$ \\
+$w_4$ (minima) & $1$ & $2$ & $2$ & $2$ & $2$ & $2$ & $1$ & $1$ & $2$ & $1$ & $1$ & $0$ \\
+$w_3$ (minima) & $1$ & $2$ & $2$ & $2$ & $2$ & $1$ & $1$ & $1$ & $1$ & $0$ & $1$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of \Cref{thm:gamma-half}]
+\Cref{lem:e4-equiv} establishes the first claim. On the $(8L + 3)$-vertex graph:
+
+\medskip\noindent\textbf{Step 1 ($\min_{x \in \SEP} c_L \cdot x = 13L$).}
+Extending $x_0$ with value $1$ on all subdivided paths yields a feasible $F_2$-solution of cost $13L$. Conversely, for any $F_2$-solution supported on the graph edges, replacing each subdivided path by its average value gives path averages $\ge 1$ (by pairwise interval cuts) and preserves all core cuts $\ge 2$. Assign dual cut weights (in units of $L$) $1$ on $\{2\}$ and $\{4\}$, $1/2$ on $\{3\}, \{6\}, \{2, 4, A, B\}, \{0, 1\}$, and lower-bound weights $(1, 0, 1, 1, 2)$ on the five path averages $(01, 36, 2B, 4A, AB)$. Edge-by-edge inspection confirms dual feasibility against $c_0$, with dual objective $2(1 + 1 + 4 \cdot \frac{1}{2}) + (1 + 0 + 1 + 1 + 2) = 13$ (in units of $L$). By weak duality and \Cref{lem:e4-equiv}, $\min_{x \in \SEP} c_L \cdot x = F_2 = 13L$.
+
+\medskip\noindent\textbf{Step 2 (Hand proof of $\Ghalf \ge 14/13$).}
+Consider any Eulerian $4$-edge-connected integer vector $y$ on the $8$-vertex core satisfying $y_e \ge 2$ on all five marked edges. Doubling the dual above gives $c_0 \cdot y \ge 26$. Since the odd-length edges $\{01, 36, 03, 16, 1B, 3A\}$ form precisely the cut $\delta(\{1, 3\})$ and $y$ is Eulerian, $c_0 \cdot y$ is even. Suppose for contradiction that $c_0 \cdot y = 26$. Complementary slackness forces $y_{01} = y_{2B} = y_{4A} = y_{AB} = 2$ and cut value $4$ on $\{2\}, \{4\}, \{3\}, \{6\}, \{2, 4, A, B\}, \{0, 1\}$. Writing $y_{24} = p, y_{04} = q, y_{26} = r, y_{36} = t, y_{03} = u, y_{16} = v, y_{1B} = w, y_{3A} = h$: tightness at $\{2\}$ and $\{4\}$ gives $p + r = 2 = p + q \implies q = r$; tightness at $\{3\}$ and $\{6\}$ gives $u + h = 4 - t = v + r$; tightness on $\{0, 1\}$ and $\{2, 4, A, B\}$ gives $u + q + v + w = 4 = q + w + h + r$. Hence $u = r$, $v = h$, and $w = t - r$. Degrees at $0$ and $1$ are $2 + 2r \ge 4$ and $6 - 2r \ge 4$, forcing $r = 1$. The cut $\{3, 6\}$ has value $8 - 2t \ge 4$ with $t \ge 2$, forcing $t = 2$, hence $h = 1$ and $w = 1$. Then $\deg_y(A) = y_{4A} + y_{AB} + y_{3A} = 2 + 2 + 1 = 5$, contradicting evenness. Thus $c_0 \cdot y \ge 28$.
+
+On any optimal $E_4$-solution $M$ of the $(8L + 3)$-vertex graph, on each marked path of length $d_e = c_0(e) L$, all edges share the same parity and any two sum to at least $4$. Letting $m_e$ be the minimum multiplicity along the path, raising $m_e = 0$ to $2$ or $m_e = 1$ to $3$ yields a forced core solution while increasing cost by at most $2$ per marked path (since $1 + 3(d_e - 1) = 3d_e - 2$), hence by at most $10$ in total. Thus $E_4 \ge 28L - 10$, giving $\Ghalf \ge \lim_{L \to \infty} \frac{28L - 10}{26L} = \frac{14}{13}$.
+
+\medskip\noindent\textbf{Step 3 (Exact finite formulas $I_3 = 23L - 1$, $E_4 = 28L - 2$ for all $L \ge 2$).}
+For $k \in \{3, 4\}$ (imposing parity when $k = 4$), a marked path of length $d = c_0(e) L$ with minimum multiplicity $v_e$ has least cost $v_e + (d - 1)\max(v_e, k - v_e)$, so every feasible core vector of minima lifts to an exact linear cost $a L + b$, and caps $y_e \le 5$ ($k=4$) and $y_e \le 3$ ($k=3$) suffice. The exhaustive branch-and-bound verifier \texttt{verifiers/verify\_gamma\_half.py} certifies that the global minima for all $L \ge 2$ are attained by $w_4$ and $w_3$ in \Cref{tab:core-graph}, giving $E_4 = 28L - 2$ and $I_3 = 23L - 1$ (and directly constructs the $67$-vertex positive metric witness at $L = 8$, attaining $\SEP = 104, I_3 = 183, E_4 = 222$, ratio $111/104 > 16/15$).
+\end{proof}
+
+\begin{remark}[Implications for black-box reductions]
+\label{rem:blackbox-barrier}
+By \Cref{thm:gamma-half}, beating $3/2$ via black-box reduction to half-integral TSP requires a half-integral ratio strictly below $\frac{3/2}{14/13} = \frac{39}{28} \approx 1.392857$. The natural upper-bound route via $3$-edge-connected multigraphs plus an odd-degree join ($\Ghalf \le \frac{3}{4}\alpha_3 + \frac{1}{4}$, where $\alpha_3 := \sup I_3 / F_3$) cannot establish $\Ghalf < 9/8$ via $\alpha_3 < 7/6$: on a unit $n$-cycle, $F_3 = 3n/2$ while $I_3 = 2n - 1$, so $\alpha_3 \ge \frac{4n - 2}{3n} \to \frac{4}{3}$ (already exceeding $7/6$ at $n = 5$). While Fu, Klein, and Koh~\cite{FuKleinKoh2026} round fractional $3$-edge-connectivity to simple $2$-edge-connectivity, an even $2$-cut is not repaired by a parity join.
+\end{remark}
+
+\subsection{Metric nonnegativity of laminar subtour-LP vertex potentials}
+\label{sec:dual-potentials}
+
+Let $x^* \in \SEP(n)$. A set $Q \subset V$ with $|Q| \ge 3$ is a \emph{leaf $(2+\delta)$-atom} of $x^*$ if $x^*(\delta(Q)) = 2$ and $x^*(\delta(W)) \ge 2 + \delta$ for every $W \subset Q$ with $2 \le |W| \le |Q| - 1$. Equivalently, contracting $V \setminus Q$ to one vertex gives a $(2+\delta)$-atom.
+
+For a leaf atom $Q$ we also prove a formula for the edges leaving it. For $w \notin Q$ put
+\begin{equation}
+\label{eq:phi-out}
+\Phi_{\mathrm{out}}(w) \;:=\; \pi_w \;+ \sum_{S \in \mathcal{L}:\; Q \subseteq S,\; w \notin S} y_S \;+ \sum_{S \in \mathcal{L}:\; S \cap Q = \emptyset,\; w \in S} y_S.
+\end{equation}
+The first sum includes the cuts that contain $Q$ properly but not $w$, which occur once $\mathcal{L}$ has depth at least two. We show that $\Phi_{\mathrm{out}}(w) \ge 0$ and that every $vw \in \supp(x^*)$ with $v \in Q$, $w \notin Q$ has $c_{vw} = \pi_v + \Phi_{\mathrm{out}}(w)$. Consequently, for every multigraph $J$ on $E(Q) \cap \supp(x^*)$ and every multiset $B$ of edges in $\delta(Q) \cap \supp(x^*)$,
+\begin{equation}
+\label{eq:degree-cost}
+c(J) + c(B) \;=\; \sum_{v \in Q} \pi_v \bigl(\deg_J(v) + \deg_B(v)\bigr) \;+\; \sum_{w \notin Q} \Phi_{\mathrm{out}}(w)\, \deg_B(w),
+\end{equation}
+where $\deg_B(v) := \sum_{w \notin Q} \mathrm{mult}_B(vw)$ for $v \in Q$, and $\deg_B(w)$ is defined in the same way for $w \notin Q$.
+
+\begin{proof}[Proof of \Cref{prop:metric-potentials}]
+The linear dual of $\min\{c \cdot x : x \in \SEP(n)\}$ (with variables $x_e \in [0, 1]$) maximizes $2\sum_{v \in V} \pi_v + 2\sum_{S} y_S - \sum_{e \in E} u_e$ subject to $y_S \ge 0$ ($2 \le |S| \le n - 2$), $u_e \ge 0$, and
+\[
+\pi_a + \pi_b + \sum_{S \in \mathcal{L}} y_S\,\ind_{ab \in \delta(S)} - u_{ab} \;\le\; c_{ab} \qquad \forall\, ab \in E,
+\]
+with equality on every $ab \in \supp(x^*)$. By standard uncrossing of tight $2$-cuts, an optimal dual with laminar tight-cut support $\mathcal{L}$ always exists. Since $\max_{e \in E} x^*_e < 1$, complementary slackness forces $u_e = 0$ on all $e \in E$.
+
+Fix a vertex $v \in V$. Replace every $S \in \mathcal{L}$ that contains $v$ by $V \setminus S$. This changes neither $\delta(S)$ nor the condition $2 \le |S| \le n - 2$. Two members of the new family cannot cross, and $v$ lies outside both, so they are nested or disjoint. The new family $\mathcal{L}_v$ is therefore a laminar family of subsets of $V \setminus \{v\}$. Let $C_1, \dots, C_m$ be its inclusion-maximal members, which are pairwise disjoint.
+
+No $C_j$ contains all neighbors of $v$ in $\supp(x^*)$. Otherwise $x^*(\delta(C_j \cup \{v\})) = x^*(\delta(C_j)) - x^*(\delta(v)) = 2 - 2 = 0$, which contradicts $x^* \in \SEP(n)$ because $|C_j \cup \{v\}| \le n - 1$. Also $v$ has at least two neighbors, since $x^*(\delta(v)) = 2$ and every $x^*_e < 1$. Hence $v$ has two distinct neighbors $a, b$ in $\supp(x^*)$ that do not lie in a common $C_j$. No $S \in \mathcal{L}_v$ then contains both $a$ and $b$, and none contains $v$, so $\ind_{va \in \delta(S)} + \ind_{vb \in \delta(S)} = \ind_{ab \in \delta(S)}$ for every $S$. Applying the triangle inequality $c_{va} + c_{vb} \ge c_{ab}$, complementary slackness on $va, vb \in \supp(x^*)$, and dual feasibility ($u_{ab} = 0$) on $ab$ gives
+\[
+2\pi_v + \pi_a + \pi_b + \sum_{S \in \mathcal{L}} y_S\bigl(\ind_{va \in \delta(S)} + \ind_{vb \in \delta(S)}\bigr) \;=\; c_{va} + c_{vb} \;\ge\; c_{ab} \;\ge\; \pi_a + \pi_b + \sum_{S \in \mathcal{L}} y_S\,\ind_{ab \in \delta(S)},
+\]
+which cancels to $2\pi_v \ge 0$, i.e., $\pi_v \ge 0$.
+
+Now let $Q$ be a leaf $(2+\delta)$-atom. We claim that no $S \in \mathcal{L}$ separates two vertices of $Q$. Complementary slackness gives $x^*(\delta(S)) = 2$, so $S$ is not a proper subset of $Q$ by the definition of $Q$. Suppose $S$ meets both $Q$ and its complement and does not contain $Q$. If $|Q \setminus S| \ge 2$, posimodularity gives $x^*(\delta(Q \setminus S)) + x^*(\delta(S \setminus Q)) \le 4$, but the left side is at least $(2 + \delta) + 2$. If $|Q \setminus S| = 1$, then $|Q \cap S| \ge 2$, and $S \cup Q \ne V$ because $|S| \le n - 2$; submodularity gives $x^*(\delta(Q \cap S)) + x^*(\delta(Q \cup S)) \le 4$ with the same contradiction. Hence every $uv \in E(Q) \cap \supp(x^*)$ satisfies $c_{uv} = \pi_u + \pi_v$.
+
+An edge $vw \in \supp(x^*)$ with $v \in Q$ and $w \notin Q$ lies in $\delta(S)$ exactly when $S$ contains $Q$ but not $w$, or contains $w$ and is disjoint from $Q$. This condition does not involve the choice of $v \in Q$, so $c_{vw} = \pi_v + \Phi_{\mathrm{out}}(w)$ with $\Phi_{\mathrm{out}}$ as in~\eqref{eq:phi-out}, and $\Phi_{\mathrm{out}}(w) \ge 0$ because $\pi_w \ge 0$ and $y \ge 0$. Summing over the edges of $J$ and $B$ gives~\eqref{eq:degree-cost}.
+
+Conversely, given $\pi \in \R_{\ge 0}^Q$ with $\pi \ne 0$, set $\pi_w := 0$ for $w \notin Q$ and $c_{ab} := \pi_a + \pi_b$ for $a \ne b$. Then $c_{ab} + c_{bd} - c_{ad} = 2\pi_b \ge 0$, so $c \in \MET(n)$, and every $x \in \SEP(n)$ has $c \cdot x = 2\sum_v \pi_v$. Thus $x^*$ is LP-optimal. (Setting $\pi_w := \epsilon > 0$ outside $Q$, and adding $\epsilon$ on $Q$, makes all distances positive.)
+
+Without the triangle inequality, $\pi_v < 0$ already occurs on $K_4$ with $x^*_e = 2/3$ on all six edges: setting $c_{0i} = 0$ ($i \in \{1, 2, 3\}$) and $c_{ij} = 1$ ($1 \le i < j \le 3$) gives $c_{uv} = \pi_u + \pi_v$ with $\pi = (-1/2, 1/2, 1/2, 1/2)$ and $c \cdot x^* = 2 = 2\sum_v \pi_v$ (verified in \texttt{verifiers/verify\_gamma\_half.py}).
+\end{proof}
+
+\begin{remark}[Unit edges outside the atom]
+\label{rem:unit-elsewhere}
+If $x^*$ has unit edges, an optimal dual may have $u \ne 0$, but $\pi_v \ge 0$ still holds for every $v$ in a leaf $(2+\delta)$-atom $Q$. For $a, b \in Q$ the pair cut gives $x^*_{ab} \le 1 - \delta/2 < 1$, so $u_{ab} = 0$. Also $2x^*(v, Q \setminus \{v\}) = x^*(\delta(Q \setminus \{v\})) \ge 2 + \delta$, so $v$ has at least two neighbors $a, b \in Q$ in $\supp(x^*)$. No $S \in \mathcal{L}$ separates vertices of $Q$, so $2\pi_v = c_{va} + c_{vb} - (\pi_a + \pi_b) \ge c_{va} + c_{vb} - c_{ab} \ge 0$.
+\end{remark}
+
+\subsection{Open problems}
+\label{sec:open}
+
+Three questions remain open.
+\begin{openproblem}[Larger constants at arbitrary depth]
+Improve the coefficient $g = 3.05 \times 10^{-10}$ in \Cref{thm:exact-cuts}(iv) to at least $10^{-5}$ by a direct argument, and improve the ratio $1.49975125$ for $1/3$-integral points to below $1.499$.
+\end{openproblem}
+
+\begin{openproblem}[Sharper atom constants]
+Determine the best deterministic polynomial-time rounding ratio achievable for general fractional $(2+\delta)$-atoms at $\delta = 1$ (improving $\frac{1777}{1200} \approx 1.480834$ toward Klein--Taziki's half-integral even-$n$ bound $1.4671$~\cite{KleinTaziki2025}).
+\end{openproblem}
+
+\begin{openproblem}[Exact value of $\Ghalf$]
+Determine the supremum $\Ghalf$ of fractional-to-half-integral domination. In particular, does $\Ghalf = 14/13$, or at least $\Ghalf < 9/8$?
+\end{openproblem}
+
+\subsection{Declarations and verification programs}
+\label{sec:verification}
+
+\paragraph{Author and license.}
+James Kurz, Independent Researcher (\texttt{james.kurz@gmail.com}, ORCID \href{https://orcid.org/0009-0005-1784-7675}{0009-0005-1784-7675}). There was no external funding, and the author declares no competing interests. The paper and the verification programs are licensed under CC BY 4.0. Archive DOI: \href{https://doi.org/10.5281/zenodo.25736461}{\mbox{10.5281/zenodo.25736461}}. Repository: \href{https://github.com/jameskurz-personal/gapped-subtour-rounding}{\texttt{github.com/\allowbreak jameskurz-personal/\allowbreak gapped-subtour-rounding}}.
+
+\paragraph{Use of AI systems.}
+The author chose the problem, directed the work, and decided which results to present. Under the author's direction, AI systems developed and drafted most of the mathematical arguments, wrote the programs, and prepared the text. AI systems are not authors, and the author takes full responsibility for the content. The arguments were checked by AI systems from different model families. The paper has not undergone human peer review or proof-assistant verification.
+
+\paragraph{Verification programs.}
+The programs check the finite computations cited in the proofs: rational inequalities, interval enclosures, the Hall enumeration, and algebraic identities. They use exact integer and rational arithmetic and never rely on floating point. They do not check the surrounding arguments. They need only Python~3.10 or newer and its standard library, with assertions enabled (no \texttt{-O}). Running \texttt{./verify\_all.sh} replays all three:
+\begin{itemize}[leftmargin=2em]
+    \item \texttt{verifiers/verify\_atoms.py} (with \texttt{atom\_certificates.json}): certifies all three rows of \Cref{tab:parity-cases}, all $220$ interval triples in \Cref{prop:star-sum}, all scalar inequalities in \Cref{thm:atom-delta1,thm:atom-all-delta}, the $4 \times 4$ matrix obstruction at $n = 41$, and the exact $\Q[r]$ algebraic witnesses in \Cref{tab:prism-witnesses}.
+    \item \texttt{verifiers/verify\_exact\_cuts.py}: certifies all scalar inequalities in Sections~\ref{sec:exact-cuts}--\ref{sec:algorithm}, including the $10{,}000$ closed polygon intervals (\Cref{prop:polygon-only}), the $0.011$ matching lemma (\Cref{prop:matching-011}), the general $\delta$-gapped rate $g = 3.05 \times 10^{-10}$ (\Cref{prop:general-budgets}), the thirds rate $g = 0.00199$ (\Cref{prop:thirds-saving}), the $1/144$ center-of-triangle check (\Cref{lem:quarter-144}), the $1{,}220$ quarter Hall multisets (\Cref{prop:quarter-budgets}), the $K_6$ minus matching check, and the precision reserves of Section~\ref{sec:algorithm}.
+    \item \texttt{verifiers/verify\_gamma\_half.py}: certifies the $8$-vertex core dual ($= 13$), the exhaustive branch-and-bound proof of $I_3 = 23L - 1$ and $E_4 = 28L - 2$ for all $L \ge 2$ (\Cref{thm:gamma-half}), the explicit $67$-vertex positive integer metric witness at $L = 8$, and the $K_4$ non-metric dual counterexample (\Cref{prop:metric-potentials}).
+\end{itemize}

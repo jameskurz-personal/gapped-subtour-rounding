@@ -1,0 +1,252 @@
+\section{Max-Entropy Tree Laws, Parity Envelopes, and Derandomization}
+\label{sec:prelim}
+
+Throughout the paper, $G = (V, E)$ is the complete graph $K_n$ on $n \ge 3$ vertices with metric cost $c : E \to \Q_{\ge 0}$, $x \in \SEP(n)$ is a rational subtour point, and $C := c \cdot x$. When $C = 0$, every edge of $\supp(x)$ has zero cost and doubling any spanning tree of $\supp(x)$ yields a zero-cost tour, so we assume $C > 0$ throughout. We write $q := (n-1)/n$ and $z := qx$.
+
+\subsection{Spanning trees, \texorpdfstring{$O$}{O}-joins, and transfer-current kernels}
+\label{sec:prelim-kernels}
+
+By Edmonds' spanning-tree polytope theorem~\cite{Edmonds1971Matroids}, a nonnegative vector $y \in \R_{\ge 0}^E$ lies in the spanning-tree polytope of $H = (V, \supp(y))$ if and only if $y(E) = n - 1$ and $y(E(S)) \le |S| - 1$ for every nonempty $S \subsetneq V$. For $x \in \SEP(n)$, the constraints~\eqref{eq:sep} give $x(E(S)) = |S| - \frac{1}{2}x(\delta(S)) \le |S| - 1$ for every proper nonempty $S \subset V$. Hence $z = qx$ satisfies $z(E) = n - 1$ and $z(E(S)) \le q(|S| - 1) < |S| - 1$ for all $2 \le |S| < n$, placing $z$ in the relative interior of the spanning-tree polytope of $\supp(x)$.
+
+For any connected spanning multigraph $T$ on $V$, let $O(T) \subseteq V$ denote its even-cardinality set of odd-degree vertices. By the Edmonds--Johnson $O$-join dominant theorem~\cite{EdmondsJohnson1973}, if a nonnegative vector $u \in \R_{\ge 0}^E$ satisfies $u(\delta(S)) \ge 1$ for every $O(T)$-odd cut $S \subset V$ (meaning $|S \cap O(T)|$ is odd, equivalently $|T \cap \delta(S)|$ is odd), then the minimum cost of an $O(T)$-join $J^*(T)$ in $(K_n, c)$ satisfies $c(J^*(T)) \le c \cdot u$. Adding $J^*(T)$ to $T$ produces a connected Eulerian multigraph, which shortcuts by the triangle inequality to a TSP tour of cost at most $c(T) + c(J^*(T))$. In particular, pairing a minimum spanning tree (which costs at most $c \cdot z = qC$) with $u = x/2$ yields the deterministic \emph{baseline tour} of cost at most
+\begin{equation}
+\label{eq:baseline}
+c(\MST) + c(J^*(\MST)) \;\le\; \left(q + \frac{1}{2}\right) C \;=\; \left(\frac{3}{2} - \frac{1}{n}\right) C.
+\end{equation}
+
+Now let $w \in \R_{>0}^F$ be positive edge weights (conductances) on a connected multigraph $H = (V, F)$ (parallel labels kept distinct), and let $\mu_w$ be the \emph{product-weight spanning-tree distribution} on $H$ with
+\[
+\Prb_{T \sim \mu_w}[T] \;=\; \frac{1}{Z(w)} \prod_{e \in T} w_e, \qquad Z(w) \;=\; \sum_{T \text{ spanning tree of } H} \prod_{e \in T} w_e.
+\]
+Let $B \in \{-1, 0, 1\}^{(n-1) \times |F|}$ be an oriented vertex-edge incidence matrix of $H$ with one row removed, set $M := B W^{1/2}$ where $W = \diag(w)$, and define the symmetric \emph{transfer-current projection matrix}
+\[
+K \;:=\; M^\top (M M^\top)^{-1} M \;\in\; \R^{|F| \times |F|}.
+\]
+Clearly $K^2 = K$ and $K^\top = K$. By Cauchy--Binet and unimodularity, $Z(w) = \det(M M^\top)$. Reweighting any subset $A \subseteq F$ by a scalar $t \in \R$ replaces $M M^\top$ by $M(I + (t-1)\Pi_A)M^\top$, where $\Pi_A$ is the coordinate projection onto $A$. The matrix determinant lemma gives the determinantal generating function~\cite{BurtonPemantle1993}:
+\begin{equation}
+\label{eq:det-gf}
+\E_{T \sim \mu_w}\bigl[t^{|T \cap A|}\bigr] \;=\; \det\bigl(I + (t - 1) K[A]\bigr),
+\end{equation}
+where $K[A]$ is the principal submatrix of $K$ indexed by $A$. The same formula holds for any independent product of projection determinantal processes (including rank-one single-edge draws), with block-diagonal orthogonal projection $K$. We record the core properties of~\eqref{eq:det-gf} used throughout the paper:
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+    \item \emph{Bernoulli decomposition and marginals:} For any label set $A \subseteq F$, $|T \cap A|$ has the distribution of a sum of independent Bernoulli variables with parameters equal to the eigenvalues of $K[A]$. In particular, $m_e := \Prb[e \in T] = K_{ee}$ and $\E[|T \cap A|] = \tr(K[A])$.
+    \item \emph{Unit cut mode:} If $A = \delta(S)$ is a proper nonempty cut of a connected block, then $|T \cap A| \ge 1$ almost surely, so setting $t = 0$ in~\eqref{eq:det-gf} gives $\det(I - K[A]) = 0$. Hence $K[A]$ has an eigenvalue equal to $1$.
+    \item \emph{Exact parity expectation:} Setting $t = -1$ in~\eqref{eq:det-gf} yields
+    \[
+    F_A \;:=\; \E_{T \sim \mu_w}\bigl[(-1)^{|T \cap A|}\bigr] \;=\; \det\bigl(I - 2 K[A]\bigr) \;=\; \prod_{i=1}^{|A|} \bigl(1 - 2\lambda_i(K[A])\bigr).
+    \]
+    \item \emph{Even-even endpoint identity:} For any edge (or merged parallel bundle) $e = uv$, let $D := (\delta(u) \cup \delta(v)) \setminus e$. Because $\deg_T(u) + \deg_T(v) \equiv |T \cap D| \pmod 2$, expanding $\frac{1}{4}(1 + (-1)^{\deg_T(u)})(1 + (-1)^{\deg_T(v)})$ gives
+    \begin{equation}
+    \label{eq:pee-identity}
+    4\,\PEE(e) \;:=\; 4\,\Prb\bigl[\deg_T(u)\text{ even and }\deg_T(v)\text{ even}\bigr] \;=\; 1 + F_{\delta(u)} + F_{\delta(v)} + F_D.
+    \end{equation}
+    \item \emph{Covariances, variance, and rank-one Schur conditioning:} For disjoint subsets $A, B \subseteq F$, define the transfer-current energy $[A, B] := \sum_{i \in A,\, j \in B} K_{ij}^2$. Then $\Cov(|T \cap A|, |T \cap B|) = -[A, B] \le 0$ and $\Var(|T \cap A|) = \tr(K[A] - K[A]^2) = [A, A^c]$. Given a single binary label (or merged parallel bundle) $e$ of marginal $w = K_{ee} \in (0, 1)$, conditioning on absence ($e \notin T$) and presence ($e \in T$) produces determinantal processes on $F \setminus \{e\}$ with projection kernels
+    \begin{equation}
+    \label{eq:schur-kernels}
+    K_{\mathrm{out}} \;=\; K_{-e} + \frac{k k^\top}{1 - w}, \qquad K_{\mathrm{in}} \;=\; K_{-e} - \frac{k k^\top}{w}, \qquad k := K[F \setminus \{e\}, e].
+    \end{equation}
+    Since $K_{\mathrm{out}} \succeq K_{-e} \succeq K_{\mathrm{in}}$, eigenvalue monotonicity implies that the count $|T \cap A|$ on any subset $A \subseteq F \setminus \{e\}$ is stochastically larger under $e \notin T$ than unconditionally, and stochastically smaller under $e \in T$. The conditional mean shifts on $A$ are $+[e, A]/(1 - w)$ under absence and $-[e, A]/w$ under presence (summing over all remaining labels to $w$ and $1 - w$, respectively). Since $t \mapsto t(1 - t)$ is $1$-Lipschitz on $[0, 1]$, conditioning changes $\Var(|T \cap A|)$ by at most the corresponding absolute shift in mean.
+\end{enumerate}
+
+When $y$ lies in the relative interior of the spanning-tree polytope of $H$, maximizing Shannon entropy over spanning-tree laws with marginals $y$ produces a unique product-weight law $\mu_w$ with strictly positive weights $w_e > 0$ (by strict concavity of entropy and Lagrange duality). Our algorithmic proofs do not require an exact entropy oracle; they work with rational weights computed in deterministic polynomial time.
+
+\subsection{Common spectral parity envelopes}
+\label{sec:parity-envelopes}
+
+The next lemma bounds $\PEE(e)$ from below using only the residual traces of $K[\delta(u)]$, $K[\delta(v)]$, and $K[D]$.
+
+\begin{lemma}[Spectral parity envelope]
+\label{lem:parity-envelope}
+Let $\mu_w$ be a product-weight spanning-tree law with marginals $m$ and kernel $K$. Fix an edge $e = uv$ and set $D := \delta(\{u, v\})$ and $S := m(D) - 1$. Suppose that
+\[
+m(\delta(u)) - 1 \in [h, 1), \qquad m(\delta(v)) - 1 \in [h, 1), \qquad S \in [h, s] \text{ with } S < 3.
+\]
+Strip one unit eigenvalue from each of $K[\delta(u)]$, $K[\delta(v)]$, and $K[D]$, and call the remaining eigenvalues \emph{residual}. Then:
+\begin{enumerate}[label=(\roman*), leftmargin=2em]
+    \item If $F_{\delta(u)} < 0$, then $-F_{\delta(u)} \le e^{-2h}$ (and symmetrically for $v$).
+    \item If $F_D < 0$, then the number $k$ of residual eigenvalues of $K[D]$ strictly exceeding $1/2$ is even and lies in $\{0, 2, 4\}$.
+    \begin{itemize}[leftmargin=1.5em]
+        \item For $k = 0$: $-F_D \le e^{-2h}$.
+        \item For $k = 4$: necessarily $s > 2$ and $-F_D \le \bigl(\frac{s - 2}{2}\bigr)^4$.
+        \item For $k = 2$: letting $R \ge 0$ denote the sum of all residual eigenvalues of $K[D]$ after its two largest (equivalently, the sum of eigenvalues of $K[D]$ beyond its top three), we have
+        \begin{equation}
+        \label{eq:two-mode-bound}
+        -F_D \;\le\; \min\bigl(1,\, (s - 1 - R)_+^2\bigr)\, e^{-2R},
+        \end{equation}
+        and for each endpoint $w \in \{u, v\}$,
+        \begin{equation}
+        \label{eq:star-penalty}
+        -F_{\delta(w)} \;\le\; B_h(R) \;:=\; \left(1 - \frac{2}{3}(h - R)_+\right)^3 e^{-2 \min(h, R)}.
+        \end{equation}
+    \end{itemize}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $K[\delta(u)]$ has a unit eigenvalue, $F_{\delta(u)} = -\prod_{i \ge 2}(1 - 2\lambda_i)$ where $\sum_{i \ge 2}\lambda_i = m(\delta(u)) - 1 \in [h, 1)$. Because this residual trace is strictly less than $1$, at most one residual eigenvalue can exceed $1/2$. Thus $F_{\delta(u)} < 0$ occurs only when every residual eigenvalue satisfies $\lambda_i < 1/2$. Using $1 - 2\lambda \le e^{-2\lambda}$ gives $-F_{\delta(u)} = \prod_{i \ge 2}(1 - 2\lambda_i) \le e^{-2(m(\delta(u)) - 1)} \le e^{-2h}$, proving~(i).
+
+For $K[D]$, the unit mode contributes $-1$ to $F_D$, so $F_D < 0$ requires an even number $k$ of residual eigenvalues strictly above $1/2$. Since the residual trace $S$ is strictly less than $3$, we cannot have $k \ge 6$, leaving $k \in \{0, 2, 4\}$.
+\begin{itemize}[leftmargin=1.5em]
+    \item If $k = 0$, every residual eigenvalue is below $1/2$, so $-F_D \le e^{-2S} \le e^{-2h}$.
+    \item If $k = 4$, let $\lambda_2, \lambda_3, \lambda_4, \lambda_5 \in (1/2, 1]$ be the four large residual eigenvalues. Their sum is at most $S \le s$, so AM--GM gives
+    \[
+    -F_D \;\le\; \prod_{j=2}^5 (2\lambda_j - 1) \;\le\; \left(\frac{2\sum_{j=2}^5 \lambda_j - 4}{4}\right)^4 \;\le\; \left(\frac{s - 2}{2}\right)^4.
+    \]
+    \item If $k = 2$, let $\lambda_2, \lambda_3 \in (1/2, 1]$ be the two large residual eigenvalues and $R = S - \lambda_2 - \lambda_3 \ge 0$ be the remaining trace. Then $\lambda_2 + \lambda_3 = S - R \le s - R$, so AM--GM gives $(2\lambda_2 - 1)(2\lambda_3 - 1) \le (\lambda_2 + \lambda_3 - 1)^2 \le (s - 1 - R)_+^2$, and the product is also at most $1$. The remaining eigenvalues are below $1/2$ and contribute at most $e^{-2R}$, establishing~\eqref{eq:two-mode-bound}.
+
+    For~\eqref{eq:star-penalty}, fix $w = u$. Adding the row and column for $e$ to $K[D]$ yields $K[D \cup \{e\}]$, of which $K[\delta(u)]$ is a principal submatrix. By Cauchy interlacing, the sum of all eigenvalues of $K[D \cup \{e\}]$ beyond its top four is at most the sum of all eigenvalues of $K[D]$ beyond its top three, namely $R$. Restricting to the principal submatrix $K[\delta(u)]$ can only decrease tail eigenvalue sums (by Ky Fan's variational principle, the sum of the top four eigenvalues decreases by at most the decrease in trace), so the sum of eigenvalues of $K[\delta(u)]$ beyond its top four is at most $R$. After stripping the unit mode of $K[\delta(u)]$, the first three residual eigenvalues (padded with zeros if needed) therefore have sum $a \ge (m(\delta(u)) - 1 - R)_+ \ge (h - R)_+$. If $F_{\delta(u)} \ge 0$,~\eqref{eq:star-penalty} is trivial because $B_h(R) > 0$. If $F_{\delta(u)} < 0$, all residual eigenvalues lie in $[0, 1/2)$, so AM--GM on the first three and $1 - 2\lambda \le e^{-2\lambda}$ on the rest yield
+    \[
+    -F_{\delta(u)} \;\le\; \left(1 - \frac{2a}{3}\right)^3 e^{-2(h - a)}.
+    \]
+    Differentiating $g(a) := \bigl(1 - \frac{2a}{3}\bigr)^3 e^{-2(h-a)}$ gives $g'(a) = -\frac{4a}{3}\bigl(1 - \frac{2a}{3}\bigr)^2 e^{-2(h-a)} \le 0$ for $0 \le a \le 3/2$, so $g$ is nonincreasing there; this range suffices because three eigenvalues below $1/2$ sum to less than $3/2$. Substituting $a \ge (h - R)_+$ gives $-F_{\delta(u)} \le B_h(R)$, which is nondecreasing for $R \in [0, h]$ and constant for $R \ge h$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{proposition}[Certified scalar parity bounds]
+\label{prop:certified-parity}
+Under the hypotheses of \Cref{lem:parity-envelope}, suppose in addition that $-F_D \le \mathrm{cap}$ holds. Then for each row of \Cref{tab:parity-cases}, $\PEE(e)$ exceeds the listed lower bound.
+\end{proposition}
+
+\begin{table}[t]
+\centering
+\caption{Certified scalar lower bounds on $\PEE(e)$ from \Cref{lem:parity-envelope}.}
+\label{tab:parity-cases}
+\small
+\begin{tabular}{@{}lrrrlr@{}}
+\toprule
+Case & $h$ & $s$ & Cap on $-F_D$ & Partition endpoints for $R$ & $\PEE(e) \ge$ \\
+\midrule
+Matched & $0.960$ & $1.667$ & $1$ & $0,\; 0.004,\; 0.025,\; 0.14$ & $0.115$ \\
+Ordinary good & $0.992$ & $3.001$ & $0.65$ & $0,\; 0.225,\; 0.26,\; 0.36$ & $0.050$ \\
+Ordinary large & $0.992$ & $1.901$ & $1$ & $0,\; 0.08$ & $0.020$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}
+For every $t \ge 0$, the truncated Taylor reciprocal $E(t) := \bigl(\sum_{j=0}^{11} t^j / j!\bigr)^{-1}$ is a rational upper bound on $e^{-t}$ because all omitted terms of $e^t$ are nonnegative. (The verifier for Sections~\ref{sec:exact-cuts}--\ref{sec:algorithm} keeps two more terms; any truncation gives a valid bound.) For $k \in \{0, 4\}$ (or $F_D \ge 0$), \Cref{lem:parity-envelope}(i)--(ii) gives
+\[
+4\,\PEE(e) \;\ge\; 1 - 2 E(2h) - \max\Bigl(E(2h),\; \ind_{s > 2}\bigl(\tfrac{s-2}{2}\bigr)^4\Bigr).
+\]
+For $k = 2$, partition $[0, \infty)$ at the listed endpoints (including $[r_{\mathrm{last}}, h]$ and $[h, \infty)$, where $B_h(R) = e^{-2h}$ is constant). Because the right-hand side of~\eqref{eq:two-mode-bound} is nonincreasing in $R$ and $B_h(R)$ is nondecreasing in $R$, on every interval $[a, b]$ with $b \le h$ we have
+\[
+4\,\PEE(e) \;\ge\; 1 - \min\Bigl(\mathrm{cap},\; \min(1, (s - 1 - a)_+)^2 E(2a)\Bigr) - 2\left(1 - \frac{2}{3}(h - b)\right)^3 E(2b),
+\]
+and the ray $[r_{\mathrm{last}}, \infty)$ is covered by $[r_{\mathrm{last}}, h]$. Exact rational evaluation in \texttt{verifiers/verify\_atoms.py} confirms every interval and floor strictly.
+\end{proof}
+
+\subsection{Stable count estimates and prefix capacity factorization}
+\label{sec:stable-capacity}
+
+Sections~\ref{sec:exact-cuts} and~\ref{sec:explicit-rates} need lower bounds on joint count probabilities, for example the probability of hitting each of two sides of a child boundary once, hitting another boundary once, and avoiding a set of forbidden labels. Because the joint generating polynomial of counts on disjoint label sets $F_1, \dots, F_r$ under a product of determinantal spanning-tree (and rank-one) laws is $\det\bigl(I + \sum_{i=1}^r (z_i - 1) K[F_i]\bigr)$ (or a positive tilt or conditioning thereof), it is real stable with nonnegative coefficients and satisfies $p(\mathbf{1}) = 1$.
+
+We invoke the real-stable coefficient inequality of Gurvits, Klein, and Leake~\cite[Theorem~4.1 and Corollary~5.13]{GurvitsKleinLeake2024}: if $p(z_1, \dots, z_j)$ is a real-stable polynomial with nonnegative coefficients, then the coefficient of $z_1 \cdots z_j$ satisfies
+\begin{equation}
+\label{eq:gkl-capacity}
+[z_1 \cdots z_j]\, p(z) \;\ge\; e^{-j} \inf_{z_1, \dots, z_j > 0} \frac{p(z_1, \dots, z_j)}{z_1 \cdots z_j}.
+\end{equation}
+Any coordinate targeted at zero can simply be set to $0$ (which preserves real stability and nonnegative coefficients), and stripping a compulsory factor $z_i$ (when a count is at least $1$ almost surely) preserves real stability and normalization.
+
+The following factorization bounds the capacity on the right-hand side of~\eqref{eq:gkl-capacity} by single-prefix moments of the original (untilted) law.
+
+\begin{lemma}[Prefix capacity factorization]
+\label{lem:prefix-capacity}
+Let $(X_1, \dots, X_j)$ be integer-valued counts on disjoint label sets under a law obtained from an independent product of determinantal spanning-tree or rank-one blocks (possibly after conditioning on fixed labels, stripping compulsory constants, and restoring an independently selected label from a single block), with joint generating polynomial $p(z_1, \dots, z_j) = \E[\prod_{i=1}^j z_i^{X_i}]$, and optionally an additional disjoint nonnegative count $X_0$ targeted at $0$ (set $z_0 = 0$). For any $z \in (0, \infty)^j$:
+\begin{enumerate}[label=(\roman*), leftmargin=2em]
+    \item Order the indices with $z_i > 1$ in decreasing order of $z_i$, forming nested prefixes $P_1 \subset P_2 \subset \dots \subset P_l$, and order the indices with $z_i \le 1$ in increasing order of $z_i$, forming nested prefixes $Q_1 \subset Q_2 \subset \dots \subset Q_{j-l}$. When $X_0$ is present it is placed first on the negative list, so that every $Q_b$ also contains the index $0$. Then
+    \begin{equation}
+    \label{eq:prefix-factor}
+    \frac{\E\bigl[\ind_{X_0 = 0} \prod_{i=1}^j z_i^{X_i}\bigr]}{\prod_{i=1}^j z_i}
+    \;\ge\; \Prb(X_0 = 0)\; \prod_{a=1}^{l} \E\bigl[r_a^{X(P_a) - |P_a|}\bigr]\; \prod_{b=1}^{j-l} \E\bigl[s_b^{X(Q_b) - |Q_b|}\bigr],
+    \end{equation}
+    where $X(S) := \sum_{i \in S} X_i$ and $|S|$ counts only the indices of $S$ in $\{1, \dots, j\}$ (the target of $X_0$ is $0$), the positive step ratios $r_a \ge 1$ satisfy $\prod_{a: i \in P_a} r_a = z_i$ for $z_i > 1$, and the negative step ratios $s_b \in (0, 1]$ satisfy $\prod_{b: i \in Q_b} s_b = z_i$ for $z_i \le 1$.
+    \item For any single prefix $S$ of size $|S|$ with count $X = X(S)$ and ratio $r \ge 1$:
+    \begin{itemize}[leftmargin=1.5em]
+        \item if $|S| - \E[X] \le 1 - b$ with $b \in [0, 1]$, then $\E[r^{X - |S|}] \ge 1 + (\E[X] - |S|)(1 - 1/r) \ge b$;
+        \item if $\E[(X - |S| + 1)_+] \ge c > 0$ and $\E[X] \ge |S| - 1 - \eta$ with $\eta \in [0, 1)$, then $\E[r^{X - |S|}] \ge \min\bigl(\frac{1 - \eta}{2}, c\bigr)$ for all $r \ge 1$.
+    \end{itemize}
+    Symmetrically, for $s \in (0, 1]$: if $\E[X] - |S| \le 1 - b$, then $\E[s^{X - |S|}] \ge b$; and if $\E[(|S| + 1 - X)_+] \ge c > 0$ and $\E[X] \le |S| + 1 + \eta$, then $\E[s^{X - |S|}] \ge \min\bigl(\frac{1 - \eta}{2}, c\bigr)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), write $\theta_a := \log r_a \ge 0$ for the positive prefixes $P_a$, $\eta_b := -\log s_b \ge 0$ for the negative prefixes $Q_b$, and $\eta_0 \to +\infty$ for the zero-targeted count $X_0$ (taking the limit $\eta_0 \to \infty$ at the end). Consider the log-generating function
+\[
+\Psi(\theta, \eta) \;:=\; \log \E\!\left[\exp\!\left(-\eta_0 X_0 + \sum_{a=1}^l \theta_a (X(P_a) - |P_a|) - \sum_{b=1}^{j-l} \eta_b (X(Q_b) - |Q_b|)\right)\right].
+\]
+Positive reweighting preserves the product-determinantal structure (and hence negative correlation between disjoint label sets, as well as fixed total tree size within each block). For any two distinct tilt parameters under the tilted measure $\mu_{\theta, \eta}$:
+\begin{itemize}[leftmargin=1.5em]
+    \item Within the positive list ($a < a'$, so $P_a \subset P_{a'}$),
+    \[
+    \frac{\partial^2 \Psi}{\partial \theta_a \partial \theta_{a'}} \;=\; \Cov_{\theta, \eta}\bigl(X(P_a), X(P_{a'})\bigr) \;=\; -\Cov_{\theta, \eta}\bigl(X(P_a), X(P_{a'}^c)\bigr) \;\ge\; 0,
+    \]
+    because the total count on every block is deterministic (fixed tree size or fixed single restored label) and $P_a$ is disjoint from $P_{a'}^c$.
+    \item Within the negative list (including $X_0$ as the innermost prefix), both signs are negative and the prefixes are nested, so $\frac{\partial^2 \Psi}{\partial \eta_b \partial \eta_{b'}} = \Cov_{\theta, \eta}(X(Q_b), X(Q_{b'})) \ge 0$ by the same argument.
+    \item Between the positive and negative lists, $P_a$ and $Q_b$ are disjoint and carry opposite signs, so $\frac{\partial^2 \Psi}{\partial \theta_a \partial \eta_b} = -\Cov_{\theta, \eta}(X(P_a), X(Q_b)) \ge 0$.
+\end{itemize}
+Because every mixed partial derivative of $\Psi$ with respect to distinct nonnegative coordinates is nonnegative everywhere on the positive orthant, integrating each coordinate from $0$ along the axes yields $\Psi(\theta, \eta) \ge \sum_a \Psi(\theta_a e_a) + \sum_b \Psi(\eta_b e_b) + \Psi(\eta_0 e_0)$, since $\Psi(0, 0) = 0$. Exponentiating and letting $\eta_0 \to \infty$ establishes~\eqref{eq:prefix-factor}.
+
+For~(ii), let $r \ge 1$ and $k := X - |S| \in \Z$. Since $k \mapsto r^k$ is convex on $\R$, the secant line through $k = -1$ and $k = 0$ lies everywhere below $r^k$ on $\Z$:
+\[
+r^k \;\ge\; 1 + k\left(1 - \frac{1}{r}\right) \qquad \forall k \in \Z.
+\]
+Taking expectations gives $\E[r^{X - |S|}] \ge 1 + (\E[X] - |S|)(1 - 1/r)$. If $|S| - \E[X] \le 1 - b$, then since $1 - 1/r \in [0, 1)$, this is at least $1 - (1 - b) = b$. For the sharper bound, put $Z := X - (|S| - 1) = k + 1$. When $r \in [1, 2]$, the same secant line gives $\E[r^k] \ge 1 + (\E[Z] - 1)(1 - 1/r) \ge 1 - \frac{1 + \eta}{2} = \frac{1 - \eta}{2}$, because $\E[Z] \ge -\eta$ and $1 - 1/r \le 1/2$. When $r \ge 2$, every integer $Z \in \Z$ satisfies $r^{Z - 1} \ge Z_+$ (check $Z \le 0$ trivially, $Z = 1$ gives $1 \ge 1$, and $Z \ge 2$ gives $2^{Z-1} \ge Z$), so $\E[r^k] = \E[r^{Z - 1}] \ge \E[Z_+] \ge c$. The bounds for $s \in (0, 1]$ follow identically by replacing $r = 1/s \ge 1$ and $k = |S| - X$.
+\end{proof}
+
+In particular, if every prefix $S$ of size $i$ has absolute mean deviation $|\E[X(S)] - i| \le 1 - b_i$, then \Cref{lem:prefix-capacity} and~\eqref{eq:gkl-capacity} immediately give
+\begin{equation}
+\label{eq:simple-capacity}
+\Prb(X_1 = \dots = X_j = 1) \;\ge\; e^{-j} \min_{0 \le l \le j} \left(\prod_{i=1}^l b_i\right)\left(\prod_{i=1}^{j-l} b_i\right).
+\end{equation}
+
+\subsection{Metric edge bound and rational derandomization}
+\label{sec:derand}
+
+The last two tools control the error made by using rational weights and remove the randomness. They suffice for atoms (Section~\ref{sec:atoms}). The laws of Section~\ref{sec:exact-cuts} have several independent blocks and need the extension in Section~\ref{sec:algorithm}.
+
+\begin{lemma}[Metric edge bound]
+\label{lem:metric-edge-bound}
+For every $x \in \SEP(n)$ and metric $c : E \to \R_{\ge 0}$, every edge $uv \in E$ satisfies $c_{uv} \le C / 2$.
+\end{lemma}
+
+\begin{proof}
+For $t \in [0, c_{uv})$, let $S_t := \{w \in V : c_{uw} \le t\}$. Then $u \in S_t$ and $v \notin S_t$, so $x(\delta(S_t)) \ge 2$. By the triangle inequality, any edge $ab \in \delta(S_t)$ has $|c_{ua} - c_{ub}| \le c_{ab}$ and crosses $t$ on an interval of length at most $c_{ab}$. Integrating over $t \in [0, c_{uv})$ gives $2 c_{uv} \le \int_0^{c_{uv}} x(\delta(S_t))\, dt \le \sum_{e \in E} c_e x_e = C$.
+\end{proof}
+
+\begin{theorem}[Deterministic rational approximation and single-block derandomization]
+\label{thm:rational-approx}
+Let $y \in \Q_{\ge 0}^E$ lie in the spanning-tree polytope of $H = (V, F)$ with $m = |F|$ edges, and let $\tau := 10^{-6} / (mn)$.
+\begin{enumerate}[label=(\roman*), leftmargin=2em]
+    \item A deterministic polynomial-time algorithm computes positive rational weights $w \in \Q_{>0}^F$ of polynomially bounded bit length whose product-weight spanning-tree marginals $p = p(w)$ satisfy $\|y - p\|_\infty \le \tau$ (hence $\|y - p\|_1 \le 10^{-6}/n$).
+    \item Given rational $w \in \Q_{>0}^F$, a metric $c \in \Q_{\ge 0}^E$, and any fractional $O(T)$-join vector $u(T) \in \Q_{\ge 0}^E$ whose coordinates are affine combinations of indicators of parity events $(-1)^{|T \cap A_j|}$ on polynomially many fixed edge sets $A_j \subseteq F$, a deterministic polynomial-time algorithm constructs a spanning tree $T$ of $H$ satisfying
+    \[
+    c(T) + c(J^*(T)) \;\le\; \E_{T' \sim \mu_w}\bigl[c(T') + c \cdot u(T')\bigr].
+    \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), initialize $w_e = 1$ for all $e \in F$. At each iteration, compute $Z(w) = \det(B W B^\top)$ and all marginals $p_e(w) = w_e \det(B_{-e} W_{-e} B_{-e}^\top) / Z(w)$ by exact rational Bareiss determinants (where contraction deletes one row and column). If $\|y - p\|_\infty \le \tau$, stop. Otherwise, for each $e \in F$, let $v_e$ be $y_e - p_e$ rounded toward zero to an integer multiple of $\tau / 2$, and update $w_e \leftarrow w_e (1 + v_e / 4)$. Then $|v_e| \le 1$, so $1 + v_e / 4 \in [3/4, 5/4]$, and at least one coordinate has $|v_e| \ge \tau / 2$.
+
+Consider $\Phi(w) := \log Z(w) - \sum_{e \in F} y_e \log w_e$. Since $y = \sum_T \lambda_T \chi_T$ is a convex combination of spanning trees, weighted AM--GM gives
+\[
+Z(w) \;\ge\; \max_T \prod_{e \in T} w_e \;\ge\; \prod_T \left(\prod_{e \in T} w_e\right)^{\lambda_T} \;=\; \prod_{e \in F} w_e^{y_e},
+\]
+so $\Phi(w) \ge 0$ for all $w \in \R_{>0}^F$. Initially $\Phi(\mathbf{1}) = \log(\text{\# trees}) \le m \log 2$. In one step, setting $W' = W(I + \frac{1}{4}\diag(v))$, congruence of $M(I + \frac{1}{4}\diag(v))M^\top$ with a positive-definite perturbation whose eigenvalues $t_j$ satisfy $\log t_j \le t_j - 1$ gives
+\[
+\log Z(w') - \log Z(w) \;\le\; \tr\bigl((M M^\top)^{-1} M \tfrac{1}{4}\diag(v) M^\top\bigr) \;=\; \frac{1}{4} \sum_{e \in F} p_e v_e.
+\]
+Using $\log(1 + s) \ge s - s^2$ for $|s| \le 1/4$ on $s = v_e / 4$, we obtain
+\begin{align*}
+\Phi(w') - \Phi(w)
+&\;\le\; \frac{1}{4} \sum_{e \in F} (p_e - y_e) v_e + \frac{1}{16} \sum_{e \in F} y_e v_e^2 \\
+&\;\le\; -\frac{1}{4} \sum_{e \in F} v_e^2 + \frac{1}{16} \sum_{e \in F} v_e^2 \;=\; -\frac{3}{16} \sum_{e \in F} v_e^2 \;\le\; -\frac{3\tau^2}{64},
+\end{align*}
+using $(y_e - p_e) v_e \ge v_e^2$ and $y_e \le 1$. Thus the loop terminates in at most $\lceil \frac{64 m \log 2}{3\tau^2} \rceil = O(m^3 n^2)$ iterations. Each multiplier has denominator at most $8 / \tau = 8 \cdot 10^6 m n$, so every weight $w_e$ has bit length $O(m^3 n^2 \log(mn))$, and exact rational arithmetic runs in polynomial time.
+
+For~(ii), we derandomize $\mu_w$ by conditional expectations, fixing edges of $F$ one by one. With contracted edges $I$ and deleted edges $O$, the conditional distribution of $T' \setminus I$ is the product-weight spanning-tree distribution on $H' = (H / I) \setminus O$ (keeping parallel edges distinct). For any parity set $A_j \subseteq F$ with fixed sign $\sigma_j := (-1)^{|A_j \cap I|}$, the conditional expectation of $(-1)^{|T' \cap A_j|}$ is
+\[
+\sigma_j \cdot \frac{\det\bigl(B_{H'} W_{H'}^{(A_j)} B_{H'}^\top\bigr)}{\det\bigl(B_{H'} W_{H'} B_{H'}^\top\bigr)},
+\]
+where $W_{H'}^{(A_j)}$ negates the weights of surviving edges in $A_j \setminus (I \cup O)$. Choosing the branch of smaller exact rational conditional expectation of $c(T') + c \cdot u(T')$ at each step yields a spanning tree $T$ with $c(T) + c \cdot u(T) \le \E[c(T') + c \cdot u(T')]$, and Edmonds' matching algorithm~\cite{Edmonds1965,EdmondsJohnson1973} computes $J^*(T)$ with $c(J^*(T)) \le c \cdot u(T)$.
+\end{proof}

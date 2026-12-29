@@ -1,0 +1,519 @@
+\section{Exact Cuts at Arbitrary Nesting Depth}
+\label{sec:exact-cuts}
+
+An atom has no proper minimum cuts, so Section~\ref{sec:atoms} could discount the parity vector on every edge at once. With proper minimum cuts present, a cut of value exactly $2$ leaves no slack, and any reduction that crosses it must be repaid whenever the cut is odd. This section sets up reductions and repayments that close up at every level of the minimum-cut hierarchy, whatever its depth. Section~\ref{sec:hierarchy-rules} defines the hierarchy, the tree law, and the repair rules. Section~\ref{sec:polygon-flow} treats polygons. Section~\ref{sec:matching-011} shows that half-mass bundles with poor parity form a matching at each degree node. Section~\ref{sec:general-depth} combines these for an arbitrary gap $\delta > 0$.
+
+Throughout Sections~\ref{sec:exact-cuts} through~\ref{sec:algorithm}, $x \in \SEP(n)$ ($n \ge 3$) is a rational $\delta$-gapped subtour point ($\delta > 0$), $c : E \to \Q_{\ge 0}$ is a metric with $C = c \cdot x > 0$, and $r := \frac{\delta}{2(2+\delta)}$.
+
+\paragraph{Notation.}
+The tree marginals here are those of $x$ itself, not of $\frac{n-1}{n}x$, so the factor $q = (n-1)/n$ of Sections~\ref{sec:prelim} and~\ref{sec:atoms} does not appear. In Sections~\ref{sec:exact-cuts} through~\ref{sec:algorithm}, $q$ is the polygon flow parameter of \Cref{lem:polygon-flow}. We write $w$ for the mass of a bundle and $w(T)$ for the random cover defined next. For a label set $F$, $N_F := |T \cap F|$ and $F_F := \E[(-1)^{N_F}] = \det(I - 2K[F])$, and $[\cdot,\cdot]$ is the transfer-current energy of Section~\ref{sec:prelim-kernels}. The rates $p, s, \theta$ and the letters $P, H, L$ are reset at the start of each regime.
+
+\subsection{Exact-cut hierarchy, split-root tree law, and signed adjustments}
+\label{sec:hierarchy-rules}
+
+An \emph{exact cut} of $x$ is a proper nonempty set $S \subset V$ with $x(\delta(S)) = 2$. Every non-exact cut has value at least $2 + \delta$. If we construct a random connected spanning multigraph $T$ of expected cost $C$ together with a random nonnegative vector $w(T) \in \R_{\ge 0}^E$ satisfying $w(T)(\delta(S)) \ge 2$ for every exact cut $S$ that is odd in $T$ ($|T \cap \delta(S)|$ odd), then the convex combination
+\begin{equation}
+\label{eq:join-combo}
+y(T) \;:=\; \left(\frac{1}{2} - r\right) x + r\, w(T)
+\end{equation}
+satisfies $y(T)(\delta(S)) \ge 1$ on every $O(T)$-odd cut $S$: if $S$ is non-exact, then $y(T)(\delta(S)) \ge (\frac{1}{2} - r)(2 + \delta) = 1$; if $S$ is exact and odd in $T$, then $y(T)(\delta(S)) \ge (\frac{1}{2} - r)\cdot 2 + r \cdot 2 = 1$. By the Edmonds--Johnson theorem~\cite{EdmondsJohnson1973}, an expected saving $\E[c \cdot w(T)] \le (1 - g) C$ yields expected tour cost at most $(\frac{3}{2} - r g) C$ before finite-precision approximation.
+
+\paragraph{Critical sets and cactus structure.}
+Choose a root vertex $o \in V$ minimizing the incident $x$-cost $\sum_{e \in \delta(o)} c_e x_e$ (breaking ties deterministically), set $R := V \setminus \{o\}$, and identify each exact cut with its shore contained in $R$. Since $x$ is rational, scaling capacities to integers preserves all minimum cuts, so the standard minimum-cut cactus structure applies~\cite{DinitsKarzanovLomonosov1976,KleinTaziki2025}. Call an exact shore $S \subseteq R$ \emph{critical} if no exact shore crosses $S$ (in particular, $R$ and all singletons $\{v\} \subset R$ are critical). The family of critical sets is laminar and forms a rooted tree hierarchy with root $R$ and leaves $\{v\}$ ($v \in R$).
+
+At any nonsingleton critical set $S$, contract each maximal proper critical subset of $S$ (its \emph{children}) to a single vertex and contract the exterior $V \setminus S$ to a single exterior vertex. By the cactus representation of minimum cuts, the resulting quotient graph is one of two types:
+\begin{itemize}[leftmargin=2em]
+    \item \emph{Polygon node:} the children $u_1, \dots, u_m$ ($m \ge 2$) of $S$ arise from a crossing component of minimum cuts (a cycle in the cactus) or from the degenerate case $m = 2$, which we treat uniformly as a polygon whose quotient is a unit triangle. Ordered along the cycle with the exterior vertex removed, the children form a path $u_1 - u_2 - \dots - u_m$ in which every consecutive pair $(u_i, u_{i+1})$ is joined by a \emph{link} of mass $1$, and the exterior attaches to $u_1$ and $u_m$ through two disjoint \emph{exterior groups} $A$ and $B$ of mass $1$ each. (Subtracting adjacent cut values forces every adjacent interaction to equal $1$, exhausting the degrees of all $m$ children.) Every exact shore strictly inside $S$ that is not contained in a single child is a contiguous interval $\{u_a, \dots, u_b\}$.
+    \item \emph{Degree node:} $S$ has $m \ge 3$ children and contains no proper minimum cuts other than the children themselves (and their complements in $S$). Partition the horizontal edges of $S$ (edges with endpoints in two distinct children) into \emph{bundles} according to the unordered pair of children they join. Every bundle $e = uv$ has merged mass $w = x_e \le 1 - \delta/2 < 1$ (since $x(\delta(\{u, v\})) = 4 - 2w \ge 2 + \delta$), and every child's upward mass $U_u := x(\delta(u) \cap \delta(S))$ to the exterior satisfies $U_u \le 1 - \delta/2 < 1$ (since $x(\delta(S \setminus u)) = 4 - 2U_u \ge 2 + \delta$).
+\end{itemize}
+Every nonroot edge $e \in E(R)$ is horizontal in a unique nonsingleton critical set (the least common ancestor of its endpoints), and every exact shore in $R$ is either a critical set or a proper contiguous interval of a polygon node.
+
+\paragraph{Split-root product-weight tree law.}
+We sample a random spanning multigraph $T$ of expected cost $C$ by taking a spanning tree $T_R$ on $R$ with marginals $x|_{E(R)}$ together with two independent root attachments, each selecting a single edge of $\delta(o)$ with probability $x_e / 2$ (keeping parallel labels distinct). Because $x(E(S)) = |S| - 1$ on every critical set $S$ and $x(E(W)) \le |W| - 1$ for all $W \subseteq R$, every spanning tree on $R$ in any decomposition of $x|_{E(R)}$ restricts to a spanning tree on each critical set $S$. Therefore the horizontal blocks of distinct nonsingleton critical sets can be sampled independently:
+\begin{itemize}[leftmargin=2em]
+    \item At each polygon node, sample one label independently from each unit link, proportional to mass.
+    \item At each degree node with $m \ge 3$ children, every proper subset $W$ of at least two children satisfies $x_H(E(W)) \le |W| - 1 - \delta/2 < |W| - 1$ (where $x_H$ denotes the horizontal bundle vector of total mass $m - 1$), so $x_H$ lies in the relative interior of the spanning-tree polytope on the $m$ children. Sample a spanning tree on the children from the unique maximum-entropy (positive product-weight) law with marginals $x_H$; conditional on selecting a bundle $e$, choose one parallel label inside $e$ independently and proportionally to its mass.
+\end{itemize}
+Splitting any label into parallel sub-labels of summing mass preserves this distribution identically. Because each horizontal block is either a spanning-tree determinantal process or a product of rank-one link blocks, and the two root attachments are independent rank-one blocks, the entire law of $T$ is an independent product of projection determinantal processes with block-diagonal projection kernel $K$, obeying all properties of Section~\ref{sec:prelim-kernels} and \Cref{lem:prefix-capacity}.
+
+\paragraph{Signed parity adjustments and centering.}
+To construct $w(T)$, we start from $x$, subtract nonnegative \emph{raw reductions} $\rho_e(T) \in [0, x_e]$ (setting $\rho_e \equiv 0$ on all root edges $e \in \delta(o)$), and add nonnegative \emph{payments} on horizontal blocks. Write $s(T) := \text{payments}(T) - \rho(T)$ for the signed adjustment. We enforce two pointwise rules on raw reductions:
+\begin{enumerate}[label=(R\arabic*), leftmargin=2.4em]
+    \item Every horizontal reduction at a degree node on a bundle $e = uv$ vanishes unless both children $u$ and $v$ have even boundary count in $T$ (i.e., $N_{\delta(u)}$ and $N_{\delta(v)}$ are even).
+    \item A polygon node reduces all of its horizontal links simultaneously by the same fraction of their masses, and only when both of its exterior counts equal $1$ ($N_A = N_B = 1$).
+\end{enumerate}
+Under (R1)--(R2), we repair every odd exact cut locally from the bottom up:
+\begin{itemize}[leftmargin=2em]
+    \item \emph{Degree repair:} At a degree node $S$, when a child $u$ is odd ($N_{\delta(u)}$ odd), its own horizontal reductions vanish by (R1), so $u$ needs a payment equal to its total upward reduction $\rho(\delta(u) \cap \delta(S))$. Suppose that for every subset $W$ of children of $S$, the sum of expected upward demands $\sum_{u \in W} \E[\rho(\delta(u) \cap \delta(S))\ind_{N_{\delta(u)}\text{ odd}}]$ is at most the capacity of the horizontal bundles incident to $W$ (each bundle counted once in the neighborhood of $W$). By fractional Hall's theorem (max-flow/min-cut on the bipartite incidence graph of children and bundles), we can allocate each child $u$'s expected demand across its incident bundles within their capacities. Pointwise, whenever $u$ is odd, we pay its actual upward reduction $\rho(\delta(u) \cap \delta(S))$ across its incident bundles in those fixed allocation proportions, distributing proportionally to mass within each bundle. (Zero expected demand requires zero payment almost surely.)
+    \item \emph{Polygon repair:} At a polygon node $S$ with exterior groups $A, B$, add to every horizontal link edge $e$ of $S$ the nonnegative payment $x_e I_S(T)$, where
+    \begin{equation}
+    \label{eq:polygon-payment}
+    I_S(T) \;:=\; \max\bigl\{\rho(A)\ind_{N_A \text{ even}},\; \rho(B)\ind_{N_B \text{ even}}\bigr\}.
+    \end{equation}
+    Let $S' = \{u_a, \dots, u_b\}$ be any proper contiguous interval of $S$. If $S'$ is strictly interior ($1 < a \le b < m$), its boundary consists of two tree links of $S$, so $N_{\delta(S')} = 2$ is always even. If $S'$ is a proper prefix ($a = 1, b < m$) and $N_{\delta(S')}$ is odd, then since $S'$ crosses one link of $S$ (count $1$), $N_A$ must be even; hence by (R2) the link's own reduction vanishes, and the payment $I_S(T) \ge \rho(A)$ on that link covers the upward reduction on $A$. Symmetrically, an odd proper suffix is covered by $I_S(T) \ge \rho(B)$. The whole polygon $S$ is either $R$ (which has $N_{\delta(R)} = 2$, always even) or a child repaired by its parent.
+\end{itemize}
+Because every later repair looks only at raw reductions (never at payments added at ancestors), the payments are nonnegative and $s(\delta(S')) \ge 0$ holds pointwise for every odd exact cut $S'$.
+
+Finally, we convert expected savings on $s$ into an expected saving on $w(T)$ in one of two ways:
+\begin{lemma}[Uniform and centered join saving]
+\label{lem:centering}
+Suppose $s(T)$ satisfies $x + s(T) \ge 0$ and $s(T)(\delta(S')) \ge 0$ pointwise on every odd exact cut $S'$.
+\begin{enumerate}[label=(\roman*), leftmargin=2em]
+    \item If $\E[s_e] \le -g_0 x_e$ for every nonroot horizontal label $e \in E(R)$ (with $g_0 > 0$), then setting $w(T) := x + s(T)$ gives $w(T) \ge 0$, covers every odd exact cut to at least $2$, and satisfies $\E[c \cdot w(T)] \le \bigl(1 - g_0(1 - 2/n)\bigr) C$.
+    \item If instead $\E[s_e] \le 0$ for every label $e$ and $-\E[s(\delta(S'))] \ge b > 0$ for every nonroot exact shore $S' \subsetneq R$ (including all singletons and proper polygon intervals), then setting
+    \begin{equation}
+    \label{eq:centering}
+    w(T) \;:=\; \frac{x + s(T) - \E[s]}{1 + b/2}
+    \end{equation}
+    gives $w(T) \ge 0$, covers every odd exact cut to at least $2$, and satisfies $\E[c \cdot w(T)] = \frac{1}{1 + b/2} C = \bigl(1 - \frac{b}{2 + b}\bigr) C$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), because $o$ minimizes incident $x$-cost, $\sum_{e \in \delta(o)} c_e x_e \le \frac{1}{n}\sum_{v \in V} \sum_{e \in \delta(v)} c_e x_e = \frac{2}{n} C$, so the nonroot edges carry cost at least $(1 - 2/n) C$. For~(ii), nonnegativity follows from $x + s(T) \ge 0$ and $-\E[s] \ge 0$; for every odd exact cut $S'$ (necessarily $S' \subsetneq R$ since $N_{\delta(R)} = 2$ is even), $x(\delta(S')) = 2$, $s(T)(\delta(S')) \ge 0$, and $-\E[s(\delta(S'))] \ge b$, so $w(T)(\delta(S')) \ge \frac{2 + b}{1 + b/2} = 2$. Taking expectations in~\eqref{eq:centering} cancels $s(T) - \E[s]$ and gives $\E[c \cdot w(T)] = \frac{C}{1 + b/2}$.
+\end{proof}
+
+When bounding $\E[I_S(T)]$ through any pointwise upper bound $\tilde{I}_S(T) \ge I_S(T)$ (for instance, splitting the maximum in~\eqref{eq:polygon-payment} subadditively across groups of terms), one may replace $I_S$ by $\tilde{I}_S$ in $s(T)$ itself; the enlarged payments still satisfy $\tilde{s}(\delta(S')) \ge 0$ pointwise and may be centered directly in~\eqref{eq:centering}.
+
+\subsection{Polygon flow selection and the polygon-only hierarchy}
+\label{sec:polygon-flow}
+
+We next construct the common polygon reduction event and bound its inherited parity charges.
+
+\begin{lemma}[Polygon flow selection]
+\label{lem:polygon-flow}
+Let $S$ be a polygon node with exterior unit groups $A$ and $B$, and let $q \in (0, 0.21]$. Define
+\begin{equation}
+\label{eq:p0-flow}
+P_0(q) \;:=\; (1 - q)\,\frac{27}{4}\, q^2 e^{-2}.
+\end{equation}
+There exists an event $\mathcal{E}_S$ (using auxiliary randomization independent of all other blocks, conditional on $T$) with $\Prb(\mathcal{E}_S) = P_0(q)$ such that on $\mathcal{E}_S$:
+\begin{enumerate}[label=(\roman*), leftmargin=2em]
+    \item $N_A = 1$ and $N_B = 1$ pointwise;
+    \item for every label $i \in A$, $\Prb(i \in T \mid \mathcal{E}_S) \le \frac{x_i}{1 - q}$, and symmetrically for every $j \in B$. Consequently, the conditional label distribution on $A$ (and on $B$) lies within total variation distance $q$ of the unit mass vector $x|_A$ (respectively $x|_B$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Set $v := P_0(q) / (1 - q) = \frac{27}{4} q^2 e^{-2}$. Form a bipartite flow network with source $s_0$, left vertices $i \in A$, right vertices $j \in B$, and sink $t_0$: give each outer arc $(s_0, i)$ capacity $v x_i$, each outer arc $(j, t_0)$ capacity $v x_j$, and each middle arc $(i, j)$ capacity $p_{ij} := \Prb(T \cap A = \{i\} \text{ and } T \cap B = \{j\})$.
+
+We verify that every $s_0$--$t_0$ cut has capacity at least $P_0(q)$. Let $U \subseteq A$ be the source-side left labels and $W \subseteq B$ be the sink-side right labels, and set $\alpha := x(U) + x(W) - 1$. The outer arcs crossing the cut have total capacity $v(x(A \setminus U) + x(B \setminus W)) = v(1 - \alpha)$. If $\alpha \le q$, then $v(1 - \alpha) \ge v(1 - q) = P_0(q)$ already suffices.
+
+Assume therefore that $\alpha > q$, and write $z := \alpha - q > 0$. The middle arcs crossing the cut sum to $\Prb(T \cap A \subseteq U,\; T \cap B \subseteq W,\; N_A = 1,\; N_B = 1)$. Let $X_0 := |T \cap ((A \setminus U) \cup (B \setminus W))|$ count the deleted exterior labels, whose total mass is $1 - \alpha$. By the union bound, $\Prb(X_0 = 0) \ge 1 - (1 - \alpha) = \alpha$. Conditional on $X_0 = 0$, negative correlation under deletion and fixed total tree size imply that the conditional means $\mu_U := \E[|T \cap U| \mid X_0 = 0]$ and $\mu_W := \E[|T \cap W| \mid X_0 = 0]$ increase from $x(U)$ and $x(W)$ by at most $1 - \alpha$ in total; hence each lies in $[\alpha, 2 - \alpha]$ (since $x(U) = \alpha + (1 - x(W)) \ge \alpha$ and $\mu_U \le x(U) + (1 - \alpha) \le 2 - \alpha$), and their sum satisfies $\mu_U + \mu_W \in [1 + \alpha, 2]$. Thus every single-coordinate deviation from $1$ is at most $1 - \alpha$, and the two-coordinate deviation from $2$ is also at most $1 - \alpha$. Applying \Cref{lem:prefix-capacity} and~\eqref{eq:simple-capacity} with $j = 2$ and $b_1 = b_2 = \alpha$ gives
+\[
+\Prb(N_U = N_W = 1 \mid X_0 = 0) \;\ge\; e^{-2} \alpha^2,
+\]
+and multiplying by $\Prb(X_0 = 0) \ge \alpha$ yields middle-cut capacity at least $e^{-2} \alpha^3$. Since
+\[
+\alpha^3 - \frac{27}{4} q^2 (\alpha - q) \;=\; (z + q)^3 - \frac{27}{4} q^2 z \;=\; \left(z - \frac{q}{2}\right)^2 (z + 4q) \;\ge\; 0,
+\]
+we have $e^{-2} \alpha^3 \ge v(\alpha - q)$, and adding the outer capacity $v(1 - \alpha)$ yields total cut capacity at least $v(1 - q) = P_0(q)$.
+
+By the max-flow min-cut theorem, there exists a flow $f_{ij} \in [0, p_{ij}]$ of value $P_0(q)$ satisfying $\sum_j f_{ij} \le v x_i$ and $\sum_i f_{ij} \le v x_j$. Define $\mathcal{E}_S$ by accepting the outcome $(T \cap A = \{i\}, T \cap B = \{j\})$ independently with probability $f_{ij} / p_{ij}$. Then $\Prb(\mathcal{E}_S) = P_0(q)$ and $\mu_i := \Prb(i \in T \mid \mathcal{E}_S) = \frac{\sum_j f_{ij}}{P_0(q)} \le \frac{v x_i}{P_0(q)} = \frac{x_i}{1 - q}$. Because $(1 - q)\mu_i \le x_i$ for every $i \in A$, we have $(x_i - \mu_i)_+ \le x_i - (1 - q)\mu_i$ pointwise, and therefore
+\[
+\frac{1}{2}\sum_{i \in A} |\mu_i - x_i| \;=\; \sum_{i \in A} (x_i - \mu_i)_+ \;\le\; \sum_{i \in A} \bigl(x_i - (1 - q)\mu_i\bigr) \;=\; 1 - (1 - q) \;=\; q.
+\]
+The same bound holds on $B$, proving~(ii).
+\end{proof}
+
+\begin{lemma}[Inherited parity bounds below a polygon owner]
+\label{lem:polygon-inherited}
+Let $q \in (0, 0.21]$ and suppose a polygon ancestor $S$ uses an event $\mathcal{E}_S$ satisfying \Cref{lem:polygon-flow}(i)--(ii).
+\begin{enumerate}[label=(\roman*), leftmargin=2em]
+    \item Any sum of independent Bernoulli variables with mean in $[1 - q, 1 + q]$ is even with probability at most
+    \begin{equation}
+    \label{eq:Bq}
+    B(q) \;:=\; \frac{1 + \max\bigl(e^{-2(1-q)},\; q^2\bigr)}{2}.
+    \end{equation}
+    This bounds the conditional probability (given $\mathcal{E}_S$) that a side of any strict descendant polygon is even, and also bounds the conditional probability that a strict descendant degree child is odd.
+    \item Let $S'$ be a polygon child of a polygon parent $S$. If $S'$ is an interior child of $S$, the horizontal contribution of $S$ to $\E[I_{S'}]$ is at most $\frac{1}{2}$ times the rate of $S$. If $S'$ is an end child of $S$ whose larger horizontal side mass is $a \in [1/2, 1]$, then the horizontal contribution of $S$ to $\E[I_{S'}]$ is at most $H_q(a)$ times the rate of $S$, where
+    \begin{equation}
+    \label{eq:Hqa}
+    H_q(a) \;:=\; a\bigl(2a(1 - a) + q(2a - 1)\bigr).
+    \end{equation}
+    \item For any strict polygon descendant $S'$ having a side with horizontal mass $h \in [0, 1]$ inside its own polygon parent, conditional on any higher polygon ancestor event $\mathcal{E}_S$ (at total variation $q$), the probability that this side is even is at most
+    \begin{equation}
+    \label{eq:side-specific}
+    \begin{cases}
+    \frac{1}{2}\bigl(1 + (2h - 1)(1 - 2h + 2q)_+\bigr) & \text{if } h \ge 1/2,\\[4pt]
+    \frac{1}{2}\bigl(1 + (1 - 2h)\max\bigl(e^{-2(1 - h - q)},\; (q - h)_+^2\bigr)\bigr) & \text{if } h \le 1/2.
+    \end{cases}
+    \end{equation}
+    Conditional on any higher degree ancestor event, the independent horizontal draw alone bounds either parity of that side by $\max(h, 1 - h)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), let $Y = \sum_i Y_i$ be a sum of independent Bernoullis with parameters $p_i \in [0, 1]$ and mean $\mu = \sum_i p_i \in [1 - q, 1 + q]$, so $\Prb(Y \text{ even}) = \frac{1}{2}(1 + \prod_i (1 - 2p_i))$. If no $p_i$ exceeds $1/2$, then $\prod_i (1 - 2p_i) \le e^{-2\mu} \le e^{-2(1-q)}$. If exactly one $p_i > 1/2$, the product is nonpositive. Because $\mu \le 1 + q < 3/2$, at most two parameters can exceed $1/2$; if $p_1, p_2 > 1/2$, then AM--GM gives $(2p_1 - 1)(2p_2 - 1) \le (p_1 + p_2 - 1)^2 \le (\mu - 1)^2 \le q^2$, proving~\eqref{eq:Bq}.
+
+Now check that both descendant tests yield a Bernoulli sum of mean $1 \pm q$ conditional on $\mathcal{E}_S$. A strict descendant $S'$ lies entirely inside a single child of $S$, so its exterior edges intersecting $\delta(S)$ use at most one of the two exterior groups $A, B$ of $S$ (say $A$). Conditioning on $\mathcal{E}_S$ fixes the distribution of the single selected label in $A$ within total variation $q$ of $x|_A$, while all edges inside $S$ remain completely independent of $\mathcal{E}_S$. Hence for any side of a descendant polygon $S'$, its count conditional on $\mathcal{E}_S$ is the sum of an independent Bernoulli (whether the chosen label of $A$ falls in that side, with mean shifting by at most $q$) plus an independent internal Bernoulli sum (from the unaffected blocks inside $S$), giving total mean $1 \pm q$. Similarly, for a descendant degree child $u$ contained in a child $c$ of $S$, stripping one compulsory tree count inside $c$ leaves a Bernoulli sum of mean $1 \pm q$, and testing $N_{\delta(u)}$ odd is equivalent to testing this stripped sum even.
+
+For~(ii), let $A'$ and $B'$ be the two exterior sides of an interior polygon child $S'$ of $S$. Its two incident parent links each have mass $1$ and split independently across $(A', B')$ with side-$A'$ probabilities $p_1, p_2$ satisfying $p_1 + p_2 = 1$ (since $x(A') = 1$). When $S$ fires (rate $P$), both links are reduced by $P$ times their masses, giving total horizontal reduction $P$ on each of $A'$ and $B'$. Because $N_{A'} + N_{B'} = 2$, either $N_{A'} = N_{B'} = 1$ (both sides odd, contribution $0$) or $N_{A'} \in \{0, 2\}$ (both sides even, contribution $P$). The latter occurs with probability $p_1 p_2 + (1 - p_1)(1 - p_2) = 2 p_1(1 - p_1) \le 1/2$, so the horizontal contribution of $S$ to $\E[I_{S'}]$ is at most $P/2$.
+
+At an end polygon child $S'$ of $S$, one exterior group of $S'$ consists of a single incident link of $S$ plus part of the exterior group $A$ of $S$. Let $a \in [1/2, 1]$ be the larger horizontal side mass of the incident link on the two sides of $S'$ (so the link puts mass $a$ on side $1$ and $1 - a$ on side $2$, while the exterior group $A$ of $S$ puts mass $1 - a$ on side $1$ and $a$ on side $2$). On $\mathcal{E}_S$, the link picks side $1$ with probability $a$ (independently of $\mathcal{E}_S$), and the single exterior label of $A$ hits side $1$ with probability $r_1 \in [1 - a - q, 1 - a + q]$ (and side $2$ with probability $1 - r_1$). The horizontal reductions are $aP$ on side $1$ and $(1 - a)P$ on side $2$. Both sides have the same parity because $N_1 + N_2 = 2$; they are both even precisely when both choices hit side $1$ or both hit side $2$, an event of probability $a r_1 + (1 - a)(1 - r_1) = 1 - a + (2a - 1)r_1 \le 1 - a + (2a - 1)(1 - a + q) = 2a(1 - a) + q(2a - 1)$. Since the maximum of the two horizontal reductions is $\max(a, 1 - a)P = aP$, the expected horizontal contribution is at most $a[2a(1 - a) + q(2a - 1)] P = H_q(a) P$.
+
+For~(iii), conditional on a higher polygon event $\mathcal{E}_S$, a side with horizontal mass $h$ in its own polygon parent has count $H + Y$, where $H \sim \mathrm{Bernoulli}(h)$ is independent of $Y$ and $Y$ is a Bernoulli sum of mean $\mu \in [1 - h - q, 1 - h + q]$. Hence $\Prb(H + Y \text{ even}) = \frac{1}{2}(1 + (1 - 2h)\E[(-1)^Y])$. If $h \ge 1/2$, then $1 - 2h \le 0$, so we need a lower bound on $\E[(-1)^Y]$: using $\E[(-1)^Y] \ge 1 - 2\E[Y] \ge 1 - 2(1 - h + q) = -(1 - 2h + 2q)$ (and $\E[(-1)^Y] \le 1$, so $-(1-2h)\E[(-1)^Y] \le (2h-1)(1 - 2h + 2q)_+$) gives the first line of~\eqref{eq:side-specific}. If $h \le 1/2$, then $1 - 2h \ge 0$, so we upper-bound $\E[(-1)^Y]$ exactly as in~(i): if no parameter of $Y$ exceeds $1/2$, $\E[(-1)^Y] \le e^{-2(1 - h - q)}$; if two exceed $1/2$, their sum is at most $\mu \le 1 - h + q$, so AM--GM gives $(\mu - 1)_+^2 \le (q - h)_+^2$, yielding the second line of~\eqref{eq:side-specific}. Finally, conditional on any higher degree event, $H \sim \mathrm{Bernoulli}(h)$ is still independent of $Y$, so $\Prb(H + Y \text{ even}) \le \max(h, 1 - h)$.
+\end{proof}
+
+These two lemmas already settle the polygon-only case, \Cref{thm:exact-cuts}(iii), apart from the deterministic implementation in Section~\ref{sec:algorithm}.
+
+\begin{proposition}[Polygon-only exact-cut hierarchy]
+\label{prop:polygon-only}
+Suppose that with a minimum incident-$x$-cost root $o$, every nonsingleton critical set of $x$ is a polygon node. Using $q = 0.21$ and uniform polygon reduction rate $P = 0.0317$, every nonroot horizontal label achieves an expected saving of at least $g_0 x_e$ with $g_0 = 0.00218$.
+\end{proposition}
+
+\begin{proof}
+By \Cref{lem:polygon-flow}, $P_0(0.21) > 0.0317 = P$ (certified in \texttt{verifiers/verify\_exact\_cuts.py}). The root polygon $R$ has no ancestors, so its payment is $0$ and it saves $P > 0.00218$ per unit. An interior polygon child of a polygon parent has zero inherited exterior reductions and horizontal payment at most $P/2$ by \Cref{lem:polygon-inherited}(ii), saving $P/2 > 0.00218$ per unit. At an end polygon child with larger horizontal side mass $a \in [1/2, 1]$, the inherited exterior masses on its two sides are $1 - a$ (on the side with horizontal mass $a$) and $a$ (on the side with horizontal mass $1 - a$). Splitting the maximum in~\eqref{eq:polygon-payment} subadditively into the parent's horizontal portion plus each individual inherited label, \Cref{lem:polygon-inherited}(ii)--(iii) bounds the total payment per unit by $P$ times
+\[
+H_q(a) + \frac{1}{2} + \frac{2a - 1}{2}\Bigl[(1 - a)(1 - 2a + 2q)_+ + a\max\bigl(e^{-2(a - q)},\; (a + q - 1)_+^2\bigr)\Bigr].
+\]
+In \texttt{verifiers/verify\_exact\_cuts.py}, partitioning $[1/2, 1]$ into $10{,}000$ closed intervals of width $1/20000$ and using monotonicity of each factor (including that $a(1 - a)$ is decreasing on $[1/2, 1]$) certifies that this multiplier is strictly below $0.931$ on all of $[1/2, 1]$. Thus every horizontal unit saves at least $(1 - 0.931) \cdot 0.0317 > 0.00218$.
+\end{proof}
+
+\subsection{The \texorpdfstring{$0.011$}{0.011} even-even matching lemma at a degree node}
+\label{sec:matching-011}
+
+Polygons reduce all their links together, but at a degree node the reductions are made bundle by bundle, and a bundle of mass near $1/2$ may have almost no even-even probability. We show that such bundles never share an endpoint. The proof compares transfer currents on three terminals, following~\cite[Lemma~4.15]{Song2026}.
+
+\begin{lemma}[Three-terminal electrical comparison]
+\label{lem:three-terminal}
+In a product-weight spanning-tree distribution on a connected multigraph, let $e = uv$ and $f = uw$ be two distinct merged bundles incident to a common vertex $u$, with marginals $x_e, x_f \in (0, 1)$. Then
+\begin{equation}
+\label{eq:remote-energy}
+\min\!\left(\frac{[e, \delta(w) \setminus f]}{x_e},\; \frac{[f, \delta(v) \setminus e]}{x_f}\right)
+\;\le\; \max_{z \in [0, 1]} \Bigl(\frac{z}{1 + z} - \min(x_e, x_f)\, z^2\Bigr)
+\;\le\; \frac{1}{9} + \frac{4}{81 \min(x_e, x_f)}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Work purely in the weighted horizontal tree block (other independent blocks have zero transfer-current entry with $e$ and $f$), merging parallel labels within each bundle since row energies to other bundles are preserved. Eliminate all vertices other than $\{u, v, w\}$ by Schur complement of the weighted Laplacian, yielding an effective triangle on $\{u, v, w\}$ with nonnegative conductances $A'$ on $uv$, $B'$ on $uw$, and $C'$ on $vw$. Put $\Delta := A'B' + B'C' + C'A' > 0$ and $z := C' / \sqrt{(A' + C')(B' + C')} \in [0, 1]$.
+
+Inject $1$ unit of current at $v$ and extract $1$ unit at $u$. The resulting voltages at $(u, v, w)$ are $(0, (B' + C')/\Delta, C'/\Delta)$ (check KCL at $w$: $C'(V_w - V_v) + B' V_w = 0$, and total current leaving $v$ is $A' V_v + C'(V_v - V_w) = 1$). Every eliminated vertex $q \notin \{u, v, w\}$ has voltage $V_q$ equal to a convex combination of $(V_u, V_v, V_w)$ via harmonic extension (hitting probabilities of the conductance-weighted random walk starting at $q$ before hitting $\{u, v, w\}$). By convexity of the quadratic function $t \mapsto (t - V_w)^2$, summing over all edges $wq$ incident to $w$ gives
+\[
+\sum_{q \ne w} c_{wq} (V_q - V_w)^2 \;\le\; \sum_{q \ne w} c_{wq} \Bigl(\Prb_q(\text{hit } u)(V_u - V_w)^2 + \Prb_q(\text{hit } v)(V_v - V_w)^2\Bigr) \;=\; B' V_w^2 + C'(V_v - V_w)^2,
+\]
+because the summed conductances weighted by hitting probabilities are precisely the Schur triangle conductances $B'$ and $C'$.
+
+By the transfer-current formula~\cite{BurtonPemantle1993}, $K_{ej}^2 = c_e c_j (V_a - V_b)^2$ for any edge $j = ab$, where $c_e$ is the conductance of $e$. Note that $x_e = c_e R_{\mathrm{eff}}(uv) = c_e (B' + C')/\Delta$, and similarly $x_f = c_f (A' + C')/\Delta$. Subtracting the energy on $f$ itself ($c_f V_w^2 = x_f \frac{\Delta}{A' + C'} \frac{(C')^2}{\Delta^2}$) from the incident energy at $w$ and multiplying by $c_e$ yields
+\[
+[e, \delta(w) \setminus f] \;\le\; c_e\bigl(B' V_w^2 + C'(V_v - V_w)^2 - c_f V_w^2\bigr).
+\]
+Simplifying using $B' V_w^2 + C'(V_v - V_w)^2 = \frac{B' C'(B' + C')}{\Delta^2}$ and $c_e = x_e \frac{\Delta}{B' + C'}$ gives
+\[
+\frac{[e, \delta(w) \setminus f]}{x_e} \;\le\; \frac{B' C'}{\Delta} - x_f \frac{(C')^2}{(A' + C')(B' + C')} \;=\; \frac{B' C'}{\Delta} - x_f z^2.
+\]
+Exchanging $(v, e, A') \leftrightarrow (w, f, B')$ gives the symmetric bound $\frac{[f, \delta(v) \setminus e]}{x_f} \le \frac{A' C'}{\Delta} - x_e z^2$. Let $m' := \min(A', B')$; then $\Delta = (A' + C')(B' + C') - (C')^2$, while
+\[
+\frac{m' C'}{\Delta} \;=\; \frac{m' C'}{m' C' + \max(A', B')(m' + C')} \;\le\; \frac{C'}{C' + \sqrt{(A' + C')(B' + C')}} \;=\; \frac{z}{1 + z},
+\]
+because, with $M' := \max(A', B')$ and $m' > 0$, we have $\frac{M' + C'}{m' + C'} \le \frac{M'}{m'}$ and hence $\sqrt{(A' + C')(B' + C')} \le \frac{M'}{m'}(m' + C')$. (For $m' = 0$ the left side is $0$.) Taking the direction attaining $m'$ proves the first inequality in~\eqref{eq:remote-energy}. For the second, concavity of $z \mapsto \frac{z}{1 + z}$ on $[0, 1]$ gives the tangent bound at $z = 1/2$: $\frac{z}{1 + z} \le \frac{1}{3} + \frac{4}{9}(z - \frac{1}{2}) = \frac{1}{9} + \frac{4}{9}z$. Maximizing the concave quadratic $\frac{1}{9} + \frac{4}{9}z - \alpha z^2$ over $z \in \R$ yields $\frac{1}{9} + \frac{4}{81 \alpha}$.
+\end{proof}
+
+The matching lemma follows. It uses only the tree law at the degree node and no near-cut hierarchy.
+
+\begin{proposition}[The $0.011$ even-even matching lemma]
+\label{prop:matching-011}
+At any degree node of the exact-cut hierarchy (with arbitrary positive real bundle masses summing to $m - 1$ and independent upward blocks), the merged horizontal bundles $e = uv$ with $\PEE(e) < 0.011$ form a matching. Deleting all such bundles leaves at least $1.47$ boundary units and strictly more than $0.93$ horizontal units at every child; in particular, the weighted sum of even-even probabilities over horizontal bundles incident to any child exceeds $0.93 \times 0.011$.
+\end{proposition}
+
+\begin{proof}
+Fix a merged horizontal bundle $e = uv$ of mass $w \in (0, 1)$ with $\PEE(e) < 0.011$, and write $D := (\delta(u) \cup \delta(v)) \setminus e$. Each star $\delta(u), \delta(v)$ has mean $2$ and a compulsory unit mode (from the spanning-tree block on the children), so $F_{\delta(u)}, F_{\delta(v)} \ge -e^{-2} > -0.136$. By~\eqref{eq:pee-identity},
+\[
+-F_D \;=\; 1 + F_{\delta(u)} + F_{\delta(v)} - 4\,\PEE(e) \;>\; 1 - 2(0.136) - 4(0.011) \;>\; e^{-0.4}
+\]
+(verified rationally via $E(0.4)$). Let $m := \sum_i \min(\lambda_i, 1 - \lambda_i)$ be the sum of distances of the eigenvalues of $K[D]$ to their nearest integers. Because $|1 - 2\lambda| \le e^{-2\min(\lambda, 1 - \lambda)}$, we have $-F_D \le e^{-2m}$, forcing $m < 0.2$. Since $F_D < 0$, the sum of the nearest integers to the eigenvalues of $K[D]$ must be odd; since $\tr(K[D]) = 4 - 2w \in (2, 4)$ and $m < 0.2$, that integer sum must equal $3$. Thus $K[D]$ has three leading eigenvalues near $1$ with total deficit $p := \sum_{i=1}^3 (1 - \lambda_i) \ge 0$, and tail eigenvalues summing to $t := \sum_{i \ge 4} \lambda_i \ge 0$, satisfying
+\[
+m \;=\; p + t \;<\; 0.2, \qquad 4 - 2w \;=\; 3 - p + t \;\implies\; 2w \;=\; 1 + p - t, \qquad 0.4 \;<\; w \;<\; 0.6.
+\]
+
+Set $L_u := [e, \delta(u) \setminus e]$, $L_v := [e, \delta(v) \setminus e]$, and $L := L_u + L_v = [e, D]$. We claim that
+\begin{equation}
+\label{eq:L-pt-bound}
+L \;\le\; (1 - w) p + w t.
+\end{equation}
+Indeed, let $v_1, \dots, v_r$ be an orthonormal eigenbasis of $K[D]$ with eigenvalues $\lambda_1, \dots, \lambda_r \in [0, 1]$. For every $i$ with $0 < \lambda_i < 1$, the vectors $u_i := K[D^c, D] v_i / \sqrt{\lambda_i(1 - \lambda_i)}$ are orthonormal in $\R^{D^c}$ (because $K[D, D^c] K[D^c, D] = K[D] - K[D]^2$) and satisfy $K[D^c] u_i = (1 - \lambda_i) u_i$. Expanding coordinate $e \in D^c$ in an orthonormal eigenbasis of $K[D^c]$ extending $\{u_i\}$ gives
+\[
+L \;=\; \sum_{0 < \lambda_i < 1} \lambda_i(1 - \lambda_i)\, u_i(e)^2.
+\]
+On the three leading modes ($i \le 3$), $1 - \lambda_i \le p$, so $\lambda_i(1 - \lambda_i) u_i(e)^2 \le p \cdot \lambda_i u_i(e)^2 = p\, u_i(e)^2 (1 - (1 - \lambda_i))$; summing over all $i$ against the diagonal entries of $I - K[D^c]$ and $K[D^c]$ at coordinate $e$ (which are $1 - w$ and $w$, respectively) gives
+\[
+L \;\le\; p \sum_{i \le 3} (1 - (1 - \lambda_i)) u_i(e)^2 + t \sum_{i \ge 4} (1 - \lambda_i) u_i(e)^2
+\;\le\; p (1 - K_{ee}) + t K_{ee} \;=\; (1 - w) p + w t,
+\]
+proving~\eqref{eq:L-pt-bound}.
+
+Next, let $r_u$ be the second largest eigenvalue of $K[\delta(u)]$ (after its compulsory unit eigenvalue). Consider the discrete spectral probability measure of $K[\delta(u)]$ at the coordinate $e$, which has mean $K_{ee} = w$ and variance $\sum_{j \in \delta(u) \setminus e} K_{ej}^2 = L_u$. Letting $h \in [0, 1)$ be the weight of this spectral measure at eigenvalue $1$, the residual distribution has mean $\mu_{\mathrm{res}} = (w - h)/(1 - h)$ and variance decomposition gives $L_u \ge h(1 - w)^2 / (1 - h)$ (since the variance of a two-point law at $1$ with weight $h$ and at $\mu_{\mathrm{res}}$ with weight $1 - h$ is $h(1 - h)(1 - \mu_{\mathrm{res}})^2 = h(1 - w)^2/(1 - h)$). Since the maximum residual eigenvalue $r_u$ is at least $\mu_{\mathrm{res}}$,
+\[
+r_u \;\ge\; \frac{w - h}{1 - h} \;=\; w - \frac{h(1 - w)}{1 - h} \;\ge\; w - \frac{L_u}{1 - w}.
+\]
+When $F_{\delta(u)} < 0$, all residual eigenvalues of $K[\delta(u)]$ lie in $[0, 1/2)$ and sum to $1$, so
+\[
+-F_{\delta(u)} \;=\; (1 - 2r_u) \prod_{i \ge 3} (1 - 2\lambda_i) \;\le\; (1 - 2r_u) e^{-2(1 - r_u)} \;\le\; (1 - 2r_u) e^{-1},
+\]
+because $r_u < 1/2$ implies $2(1 - r_u) > 1$.
+
+Now separate two cases for the signs of $F_{\delta(u)}$ and $F_{\delta(v)}$:
+\begin{itemize}[leftmargin=2em]
+    \item If at most one of $F_{\delta(u)}, F_{\delta(v)}$ is negative (say $F_{\delta(u)} < 0$), then using $2w = 1 + p - t$ and~\eqref{eq:L-pt-bound},
+    \[
+    1 - 2r_u \;\le\; 1 - 2w + \frac{2L}{1 - w} \;=\; t - p + \frac{2L}{1 - w} \;\le\; t - p + 2p + \frac{2 w t}{1 - w} \;=\; m + \frac{2 w t}{1 - w} \;\le\; 3m,
+    \]
+    where the last inequality uses $t \le m$ and $w/(1-w) \le 1$ when $w \le 1/2$, and uses $t = m - p \le m/2$ (since $p - t = 2w - 1 > 0$) and $w/(1-w) < 0.6/0.4 = 3/2$ when $w > 1/2$.
+    \item If both $F_{\delta(u)} < 0$ and $F_{\delta(v)} < 0$, write $K[D] = P - H + J$, where $P$ is the rank-$3$ orthogonal projection onto the leading three eigenspaces of $K[D]$, $H \succeq 0$ has $\tr(H) = p$, and $J \succeq 0$ has $\tr(J) = t$. Restricting an orthonormal $3$-column frame of $P$ to the partition $D = (\delta(u) \setminus e) \sqcup (\delta(v) \setminus e)$ produces two positive semidefinite $3 \times 3$ Gram matrices $G_u, G_v$ summing to $I_3$, which share the same nonzero eigenvalues as the compressions $P_u, P_v$ of $P$ to $\delta(u) \setminus e$ and $\delta(v) \setminus e$. Because $\lambda_2(G_u) + \lambda_2(G_v) = \lambda_2(G_u) + (1 - \lambda_2(G_u)) = 1$, subtracting $H$ lowers the second eigenvalues by at most $\tr(H_u) + \tr(H_v) = p$, adding $J \succeq 0$ cannot lower them, and augmenting by the star coordinate $e$ cannot lower the second eigenvalue by Cauchy interlacing. Thus $r_u + r_v \ge 1 - p$, so $(1 - 2r_u) + (1 - 2r_v) \le 2p \le 2m < 3m$.
+\end{itemize}
+In every case, using $e^{-1} < 0.368$ and $-F_D \le e^{-2m}$,~\eqref{eq:pee-identity} yields
+\[
+4\,\PEE(e) \;\ge\; 1 - e^{-2m} - 3(0.368)m.
+\]
+The right-hand side is concave in $m$, and exact rational evaluation in \texttt{verifiers/verify\_exact\_cuts.py} verifies that it strictly exceeds $4(0.011)$ at both endpoints $m = 0.06$ and $m = 0.20$. Hence $m < 0.06$. It follows that $0.47 < w < 0.53$ and $\Var N_D = \sum_i \lambda_i(1 - \lambda_i) \le m < 0.06$.
+
+Suppose for contradiction that two bundles $e = uv$ and $f = uv'$ incident to $u$ both satisfy $\PEE < 0.011$. Since $D_e = (\delta(u) \setminus e) \cup (\delta(v) \setminus e)$ and $D_f = (\delta(u) \setminus f) \cup (\delta(v') \setminus f)$, every edge $j \ne e$ belongs either to $D_e$, to $D_f^c$, or to $\delta(v') \setminus f$. Therefore
+\[
+x_e(1 - x_e) \;=\; [e, \{e\}^c] \;\le\; [e, D_e] + [e, D_f^c] + [e, \delta(v') \setminus f] \;\le\; \Var N_{D_e} + \Var N_{D_f} + [e, \delta(v') \setminus f],
+\]
+using $e \in D_f$ for $[e, D_f^c] \le [D_f, D_f^c] = \Var N_{D_f}$. Applying \Cref{lem:three-terminal} with $\min(x_e, x_f) > 0.47$ and $\max(x_e, x_f) < 0.53$, in at least one of the two directions ($e \to v'$ or $f \to v$) we get
+\[
+0.47(0.53) \;<\; 0.12 + 0.53\left(\frac{1}{9} + \frac{4}{81 \cdot 0.47}\right) \;<\; 0.47(0.53),
+\]
+a contradiction (certified in \texttt{verifiers/verify\_exact\_cuts.py}). Thus the bundles with $\PEE(e) < 0.011$ form a matching.
+
+Finally, at any child $u$ incident to a skipped bundle $e$ of mass $w < 0.53$, deleting $e$ leaves at least $2 - 0.53 = 1.47$ boundary units. Conditional on $e \notin T$, the horizontal star of $u$ must still contain at least one edge by connectivity of the child tree, so its conditional mean satisfies $(2 - U_u - w) + L_u/(1 - w) \ge 1$, giving $U_u + w \le 1 + L/(1 - w) < 1 + 0.06(0.53)/0.47$. Hence the remaining horizontal mass at $u$ is $2 - U_u - w > 1 - 0.06(0.53)/0.47 > 0.93$. (Without an incident skipped bundle, the remaining horizontal mass is $2 - U_u > 1$.)
+\end{proof}
+
+\begin{remark}[Why projection variance and naive marginal biasing do not suffice here]
+\label{rem:why-matching-not-variance}
+Two natural alternatives to \Cref{prop:matching-011} fail at degree nodes. First, \Cref{lem:four-edge-variance} alone gives $\sum_{e \in I} V_e \ge \sum_{e \in I} w_e(1 - w_e) + (k - 4)L$, which cannot rule out two or three failures; indeed, $K_6$ minus a perfect matching with uniform weight $1/2$ (rooted at a non-neighbor of $u$) has all nontrivial cuts at least $3$ and four half-mass horizontal bundles meeting $u$ (checked in \texttt{verifiers/verify\_exact\_cuts.py}). Second, while one can raise the marginals of a matching $M$ inside a degree node by extending $M$ to a spanning tree $T_0$ and taking $(1 - \gamma)x_H + \gamma \chi_{T_0}$, doing so can strictly increase metric cost: on the rooted half-integral $K_5$, choosing a star $T_0$ on the four children with distance $2$ on the star and root edges and distance $1$ on the remaining three edges (a valid metric) moves the internal cost from $9/2$ toward $6$ as $\gamma \to 1$. Our proof keeps the exact marginals $x_H$ unchanged, avoiding both cost inflation and boundary drift.
+\end{remark}
+
+\subsection{Half-mass bundles, descendant overlap protection, and exact-cut induction}
+\label{sec:general-depth}
+
+We now treat an arbitrary gap $\delta > 0$ and arbitrary nesting depth. Two difficulties remain. A bundle can pass the even-even test and still give a poor joint probability on one side of a child, and a reduction made high in the hierarchy can hit many nested exact cuts at once. We handle the first by synchronizing the exceptional bundles at a child and the second by choosing each boundary split to respect the nested cuts below it. Fix the constants
+\begin{gather*}
+p := 7.4 \times 10^{-7}, \qquad s := 1.72, \qquad q := 0.012, \qquad \theta := 0.00084, \\
+\beta_3 := 0.0075, \qquad \beta_2 := 0.021, \qquad \lambda := 0.0009.
+\end{gather*}
+We measure all rates and repair budgets in units of $p$: polygons reduce at rate $s p$ using \Cref{lem:polygon-flow} with parameter $q$ (feasible because $P_0(0.012) > s p$), and our cutwise saving target per usable horizontal unit is $\theta p$.
+
+\paragraph{Protected boundary splits and forbidden marks.}
+At every child $u$ of a degree node, we partition $\delta(u)$ into two unit-mass groups $A, B$ ($x(A) = x(B) = 1$) as follows. If $u$ is a polygon child, let $A, B$ be its two real exterior sides. Otherwise, consider all proper critical descendants $z \subsetneq u$ whose overlap $F_z := \delta(z) \cap \delta(u)$ has mass $x(F_z) \ge 1 - \lambda$. Every such overlap satisfies $x(F_z) \le 1$, because $x(\delta(u \setminus z)) = x(\delta(u)) + x(\delta(z)) - 2x(F_z) = 4 - 2x(F_z) \ge 2$. By laminarity of critical sets, any two overlaps $F_z, F_{z'}$ are either nested or disjoint, and incomparable descendants have disjoint overlaps. No overlap $F_z$ of mass at most $1$ can contain two disjoint overlaps of mass at least $1 - \lambda > 1/2$, so the relevant overlaps form at most two maximal chains under inclusion. Place the largest overlap of each maximal chain into a distinct group ($A$ or $B$) and complete $A, B$ arbitrarily to unit mass by splitting labels if needed. (When $u$ is a polygon child, every relevant chain already lies inside one real exterior side: a proper critical descendant of $u$ lies in a single child of $u$, and only the two end children meet the exterior, one through $A$ and the other through $B$.) On each group occupied by a relevant chain, mark as \emph{forbidden} the subset outside its smallest relevant overlap; since the smallest relevant overlap has mass at least $1 - \lambda$, each occupied group has at most $\lambda$ forbidden mass (and unoccupied groups have none). Any tree realization that hits both $A$ and $B$ exactly once and hits no forbidden mark hits every relevant overlap $F_z$ exactly once.
+
+\paragraph{Split tests, skipped bundles, and exceptional orientations.}
+Fix a merged horizontal bundle $e = uv$ of mass $w \in (0, 1)$ at a degree node. Write $V' := \delta(v) \setminus e$ and $D := (\delta(u) \setminus e) \cup V'$. For a side $A$ of $u$, write $Y := (A \setminus e) \cup V'$ and $b := x(e \setminus A)$ (the mass of $e$ outside $A$). Condition on the entire merged bundle $e$ as follows:
+\begin{itemize}[leftmargin=2em]
+    \item \emph{Absence branch ($w \le 1/2$):} condition on $e \notin T$, and set $C' := N_{V'} - 1$ (stripping the compulsory tree count in $V'$).
+    \item \emph{Presence branch ($w > 1/2$):} condition on $e \in T$, restore the independently chosen parallel label of $e$ to its side ($A$ or $B$) at $u$, and set $C' := N_{V'}$.
+\end{itemize}
+In both branches, consider the triple of counts $(N_A, N_B, C')$. Requiring $(N_A, N_B, C') = (1, 1, 1)$ forces $N_{\delta(u)} = 2$ and $N_{\delta(v)} = 2$ (both children even). For the full triple ($j = 3$, sum $X = N_A + N_B + C'$) and for each side pair $(N_A, C')$ or $(N_B, C')$ ($j = 2$, sum $X = N_A + C'$ or $N_B + C'$), define the deficit random variable
+\[
+Z \;:=\; \begin{cases}
+X - (j - 1) & \text{in the absence branch } (w \le 1/2),\\
+(j + 1) - X & \text{in the presence branch } (w > 1/2).
+\end{cases}
+\]
+Call $e$ \emph{skipped} if $\E[Z_+] < \beta_3$ on the full triple. (This test is symmetric in $u$ and $v$: under absence, $X - 2 = N_D - 3$; under presence, the restored label contributes $1$ to $N_A + N_B$, so $4 - X = 3 - N_D$.) On an unskipped bundle $e$, call the orientation toward $u$ \emph{exceptional} on side $A$ if $\E[Z_+] < \beta_2$ on the pair $(N_A, C')$. Both tests use the untrimmed groups $A, B$.
+
+\begin{lemma}[Consequences of a failed triple or side test]
+\label{lem:failed-test}
+Let $F = D$ ($b = 0$, $a = \beta_3$) for a full triple failure, or $F = Y$ ($b = x(e \setminus A)$, $a = \beta_2$) for a side-$A$ failure, and set $L := [e, F]$. Then:
+\begin{enumerate}[label=(\roman*), leftmargin=2em]
+    \item The conditional mean $d := \E[Z]$ satisfies
+    \begin{equation}
+    \label{eq:d-formula}
+    d \;=\; \begin{cases}
+    1 - 2w + b + \frac{L}{1 - w} & (w \le 1/2),\\[4pt]
+    2w - 1 + \frac{b(1 - w)}{w} + \frac{L}{w} & (w > 1/2).
+    \end{cases}
+    \end{equation}
+    Whenever $\E[Z_+] < a$, we have $0 \le d < a$, $\E|Z| < 2a - d$, $|1 - 2w| < a$, $b < 0.022$, and $L < 0.011$. For a full failure ($a = \beta_3$), $0.496 < w < 0.504$, $L/(1-w) < 0.0077$, $U_u + w < 1.0077$, and $U_u < 0.512$.
+    \item Under the unconditioned law,
+    \begin{equation}
+    \label{eq:var-NF}
+    \Var N_F \;\le\; -\frac{1}{2}\log(1 - 4a + 2d) + d \;\le\; -\frac{1}{2}\log(1 - 4a) \;<\; 0.046.
+    \end{equation}
+    \item For a side-$A$ failure ($a = \beta_2$), we have the parity mismatch bound
+    \begin{equation}
+    \label{eq:side-mismatch}
+    \Prb\bigl(N_A \not\equiv N_{\delta(v)} \pmod 2\bigr) \;\le\; \E|N_Y - 2| + b \;\le\; 2a + 2b,
+    \end{equation}
+    and the parity expectation on $A$ (as well as on the horizontal portion $A_{\mathrm{hor}}$ of $A$) satisfies
+    \begin{equation}
+    \label{eq:side-sign}
+    |F_A|,\; |F_{A_{\mathrm{hor}}}| \;\le\; |1 - 2w| + 2b + 4L \;\le\; \frac{2a(1 + a)}{1 - a} \;<\; 0.044.
+    \end{equation}
+    No orientation can fail on both sides $A$ and $B$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), compute $\E[Z]$ directly from the Schur conditional mean shifts of Section~\ref{sec:prelim-kernels}. In the absence branch ($w \le 1/2$), $\E[N_F \mid e \notin T] = x(F) + L/(1 - w)$; for $F = D$, $x(D) = 4 - 2w$ and $Z = N_D - 3$, giving $d = 1 - 2w + L/(1 - w)$; for $F = Y$, $x(Y) = (1 - (w - b)) + (2 - w) = 3 - 2w + b$ and $Z = N_Y - 2$, giving $d = 1 - 2w + b + L/(1 - w)$. In the presence branch ($w > 1/2$), $\E[N_F \mid e \in T] = x(F) - L/w$; for $F = D$, $Z = 3 - N_D$, giving $d = 2w - 1 + L/w$; for $F = Y$, the restored label hits $A$ with probability $(w - b)/w = 1 - b/w$, so $Z = 3 - N_Y - \ind_{e \text{ in } A}$ has mean $d = 3 - (3 - 2w + b - L/w) - (1 - b/w) = 2w - 1 + b(1 - w)/w + L/w$.
+
+Since every term in~\eqref{eq:d-formula} is nonnegative, $0 \le d \le \E[Z_+] < a$. Also $\E|Z| = 2\E[Z_+] - \E[Z] < 2a - d$. From~\eqref{eq:d-formula}, $|1 - 2w| \le d < a$, so $w \in (\frac{1 - a}{2}, \frac{1 + a}{2}) \subset (0.489, 0.511)$, $L \le \max(w, 1 - w) d < \frac{1 + a}{2} a < 0.011$, and $b \le \max\bigl(1, \frac{w}{1 - w}\bigr) d < \frac{1 + a}{1 - a} a < 0.022$. For $a = \beta_3 = 0.0075$, $(1 + \beta_3)/2 < 0.504$ and $L/(1 - w) \le \max\bigl(1, \frac{w}{1 - w}\bigr) d < \frac{1 + \beta_3}{1 - \beta_3}\beta_3 < 0.0077$; connectivity of the horizontal star of $u$ conditioned on $e \notin T$ gives $(2 - U_u - w) + L/(1 - w) \ge 1$, so $U_u + w < 1.0077$ and $U_u < 0.512$.
+
+For~(ii), since $Z$ is integer-valued, $\Prb(Z \ne 0) \le \E|Z| < 2a - d$, so the conditional parity expectation of $Z$ has magnitude at least $1 - 2\Prb(Z \ne 0) \ge 1 - 4a + 2d$. Conditional on the branch, $N_F$ is a Bernoulli sum whose variance is at most $\Var(Z)$ (any restored side indicator is independent of $N_F$). Because any Bernoulli sum of variance $V$ has parity magnitude $\prod |1 - 2\lambda_i| \le e^{-2\sum \lambda_i(1-\lambda_i)} = e^{-2V}$, we get $\Var(N_F \mid \text{branch}) \le -\frac{1}{2}\log(1 - 4a + 2d)$. Passing back to the unconditioned law shifts $\E[N_F]$ by $L/(1-w)$ when $w \le 1/2$ and by $L/w$ when $w > 1/2$. By~\eqref{eq:d-formula} this shift is at most $d$ in both cases, and hence it changes $\Var N_F$ by at most $d$. Since $g(d) = -\frac{1}{2}\log(1 - 4a + 2d) + d$ has $g'(d) = 1 - \frac{1}{1 - 4a + 2d} \le 0$ on $[0, a]$,~\eqref{eq:var-NF} follows and $-\frac{1}{2}\log(1 - 4\beta_2) < 0.046$ is certified via $1 - 4\beta_2 > E(0.092)$.
+
+For~(iii), note that $N_A + N_{\delta(v)} \equiv N_Y + \ind_{e \text{ in } B} \pmod 2$, where $e \cap B = e \setminus A$ has mass $b$. Thus $N_A \not\equiv N_{\delta(v)} \pmod 2$ implies either $N_Y \ne 2$ or $e \cap B$ is selected, giving $\Prb(N_A \not\equiv N_{\delta(v)} \pmod 2) \le \E|N_Y - 2| + b$. Under the branch, $\E[|N_Y - 2| \mid e \notin T] = \E|Z| < 2a - d$ (for $w \le 1/2$), while for $w > 1/2$, $N_Y - 2 = (1 - \ind_{e \text{ in } A}) - Z$ gives $\E[|N_Y - 2| \mid e \in T] \le \E|Z| + b/w < 2a - d + b/w$. Unconditioning $N_Y$ via stochastic monotonicity changes $\E|N_Y - 2|$ by at most the shift in $\E[N_Y]$ between the branch and the unconditioned law, which is $L/(1 - w) \le d$ (for $w \le 1/2$) or $L/w \le d - b(1-w)/w$ (for $w > 1/2$). In the absence case we get $2a + b \le 2a + 2b$; in the presence case we get $2a + b/w - b(1 - w)/w + b = 2a + 2b$, proving~\eqref{eq:side-mismatch}.
+
+For~\eqref{eq:side-sign}, let $R_A := A \setminus e$ (or $A_{\mathrm{hor}} \setminus e$). First consider $R_A \cup e$ (all of $e$ included). Under $e \notin T$ versus $e \in T$, $N_{R_A}$ is stochastically ordered with mean difference $[e, R_A]/(w(1 - w)) \le L/(w(1 - w))$, so the conditional parity signs satisfy $|F_{R_A}^{\mathrm{out}} - F_{R_A}^{\mathrm{in}}| \le 2L/(w(1 - w))$. Writing
+\[
+F_{R_A \cup e} \;=\; (1 - w) F_{R_A}^{\mathrm{out}} - w F_{R_A}^{\mathrm{in}}
+\;=\; (1 - 2w)\bigl((1 - w) F_{R_A}^{\mathrm{out}} + w F_{R_A}^{\mathrm{in}}\bigr) + 2w(1 - w)\bigl(F_{R_A}^{\mathrm{out}} - F_{R_A}^{\mathrm{in}}\bigr)
+\]
+gives $|F_{R_A \cup e}| \le |1 - 2w| + 4L$. Removing the labels of $e \setminus A$ (total mass $b$) changes parity with probability at most $b$, shifting the parity expectation by at most $2b$, so $|F_A|, |F_{A_{\mathrm{hor}}}| \le |1 - 2w| + 2b + 4L$. From~\eqref{eq:d-formula}: when $w \le 1/2$, $4L = 4(1 - w)\frac{L}{1 - w} \le 2(1 + a)\frac{L}{1 - w}$ since $1 - w < \frac{1 + a}{2}$, giving $|1 - 2w| + 2b + 4L \le 2(1 + a) d < 2a(1 + a)$; when $w > 1/2$, we have $2b = \frac{2w}{1 - w}\frac{b(1-w)}{w} \le \frac{2(1+a)}{1-a}\frac{b(1-w)}{w}$, $4L = 4w\frac{L}{w} \le 2(1+a)\frac{L}{w} \le \frac{2(1+a)}{1-a}\frac{L}{w}$, and $2w - 1 \le \frac{2(1+a)}{1-a}(2w - 1)$, so summing gives $|1 - 2w| + 2b + 4L \le \frac{2(1+a)}{1-a} d < \frac{2a(1+a)}{1-a} < 0.044$.
+
+Finally, if the same bundle $e$ failed on both sides $A$ and $B$, then $w = x(e \cap A) + x(e \cap B) = b_B + b_A < 0.044$, contradicting $w > 0.489$.
+\end{proof}
+
+\begin{lemma}[Matching property for skipped bundles and same-side exceptions]
+\label{lem:two-matchings}
+At every degree node:
+\begin{enumerate}[label=(\roman*), leftmargin=2em]
+    \item Skipped bundles form a matching.
+    \item At each child $u$ and on each side ($A$ or $B$) of $u$, at most one unskipped bundle is exceptional on that side.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Suppose two distinct incident bundles $e = uv$ and $f = uv'$ both fail the full test (for~(i)) or both fail the side-$A$ test at $u$ (for~(ii)). Let $F_e, F_f$ be the corresponding sets ($D_e, D_f$ for~(i); $Y_e, Y_f$ for~(ii)). By \Cref{lem:failed-test}(i)--(ii), $x_e, x_f \in (0.489, 0.511)$ and $\Var N_{F_e}, \Var N_{F_f} < 0.046$.
+
+In both cases, $e$ is disjoint from $F_e$, and the proportion of $e$'s mass that lies inside $F_f$ is $(x_e - b_e)/x_e = 1 - b_e/x_e$. (In~(i), $b_e = 0$; in~(ii), both $Y_e$ and $Y_f$ use the very same side $A$ of $u$, so $e \cap Y_f = e \cap A$ has mass $x_e - b_e$.) Since $b_e / x_e < \frac{2\beta_2}{1 - \beta_2}$ (from~\eqref{eq:d-formula}: for $w \le 1/2$, $b/w < \beta_2 / \frac{1 - \beta_2}{2}$; for $w > 1/2$, $b/w < \beta_2 / (1 - w) < \frac{2\beta_2}{1 - \beta_2}$), the fraction of $e$ contained in $F_f$ is at least $1 - \frac{2\beta_2}{1 - \beta_2} > 0.955$. Because parallel labels inside $e$ split row energy to other bundles proportionally to mass (by the rank-one parallel block), $[e, F_f^c \setminus e] \le \frac{1}{0.955}[e \cap F_f, F_f^c \setminus e] \le \frac{1}{0.955}\Var N_{F_f}$. Every label outside $e$ that lies in $F_f \setminus F_e$ is contained in $\delta(v') \setminus f$. Therefore
+\[
+x_e(1 - x_e) \;=\; [e, \{e\}^c] \;\le\; [e, F_e] + [e, F_f^c \setminus e] + [e, \delta(v') \setminus f] \;\le\; \Var N_{F_e} + \frac{\Var N_{F_f}}{0.955} + [e, \delta(v') \setminus f].
+\]
+Applying \Cref{lem:three-terminal} with $\min(x_e, x_f) > 0.489$ and $\max(x_e, x_f) < 0.511$, in at least one of the two directions we obtain
+\[
+0.489(1 - 0.489) \;<\; 0.046\left(1 + \frac{1}{0.955}\right) + 0.511(0.213),
+\]
+which fails strictly (certified in \texttt{verifiers/verify\_exact\_cuts.py}).
+\end{proof}
+
+So a child $u$ has at most two exceptional orientations, and if it has two, they fail on \emph{opposite} sides $A$ and $B$.
+
+\paragraph{Oriented events and synchronization of opposite exceptions.}
+Next we construct the reduction events of rate $p$ on every unskipped bundle.
+
+\begin{lemma}[Oriented events with mark avoidance and exception synchronization]
+\label{lem:oriented-events}
+At every degree node, let $e = uv$ be any unskipped horizontal bundle.
+\begin{enumerate}[label=(\roman*), leftmargin=2em]
+    \item If the orientation of $e$ toward $u$ is nonexceptional (passes both side tests at $u$), then the event that $N_A = N_B = 1$, $N_{\delta(v)} = 2$, and no forbidden mark at $u$ is selected has probability strictly greater than $p$.
+    \item If a child $u$ has two unskipped bundles $e_1 = uv_1$ and $e_2 = uv_2$ that are exceptional on opposite sides ($A$ and $B$, respectively), then the common synchronized event that $N_A$, $N_B$, $N_{\delta(v_1)}$, and $N_{\delta(v_2)}$ are all even has probability strictly greater than $p$.
+    \item If a child $u$ has a single exceptional unskipped bundle $e = uv$, then $\PEE(e) > p$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), work in the conditioning branch for $e$ (which has probability $\max(w, 1 - w) \ge 1/2$). Move all forbidden marks at $u$ (total mass at most $2\lambda$ unconditionally, hence conditional mean at most $4\lambda$ in the branch of probability $\ge 1/2$) into a single zero-targeted variable $X_0$. Before this move, consider the untrimmed triple $(N_A, N_B, C')$:
+\begin{itemize}[leftmargin=2em]
+    \item In the absence branch ($w \le 1/2$), the pre-conditioning means are $(1 - x(A \cap e), 1 - x(B \cap e), 1 - w)$, and conditioning increases them by at most $w$ in total. Hence each single coordinate has mean in $[1/2, 3/2]$, the pair $N_A + N_B$ has mean in $[2 - w, 2] \subset [3/2, 2]$, and every prefix has excess at most $1/2$ above its target.
+    \item In the presence branch ($w > 1/2$), restoring the label gives pre-conditioning means $(1 + x(A \cap e)\frac{1-w}{w}, 1 + x(B \cap e)\frac{1-w}{w}, 2 - w)$, and conditioning decreases them by at most $1 - w$ in total. Hence each single coordinate has mean in $[1/2, 3/2]$, the pair $N_A + N_B$ has mean in $[2, 2 + (1-w)] \subset [2, 5/2]$, and every prefix has deficit at most $1/2$ below its target.
+\end{itemize}
+Thus every single coordinate, the pair $(A, B)$, and every prefix in the noncritical direction has deviation at most $1/2$ from its target, giving a prefix factor at least $1/2$ before moving marks. Only the two side pairs $(A, C')$, $(B, C')$ and the full triple $(A, B, C')$ can reach deviation $1$ in the critical direction, and because the orientation is unskipped and nonexceptional, these pass their tests with thresholds $\beta_2$ and $\beta_3$, respectively.
+
+Moving the marks into $X_0$ removes counts in positive prefixes (decreasing $Z_+$ by at most $\E[X_0 \mid \text{branch}] \le 4\lambda$) and adds $X_0$ to negative prefixes (since $X_0$ is prepended first on the negative list in \Cref{lem:prefix-capacity}(i), changing any negative prefix mean or $Z_+$ by at most $4\lambda$). The hypotheses of \Cref{lem:prefix-capacity}(ii) therefore hold with $\eta = 4\lambda$, and $\frac{1 - \eta}{2}$ exceeds both $\beta_2$ and $\beta_3$. The zero-only prefix satisfies $\Prb(X_0 = 0 \mid \text{branch}) \ge 1 - 4\lambda$. In any prefix ordering of $(N_A, N_B, C')$, the critical list is a nested chain of distinct sizes, so it can contain at most one single coordinate (factor $\ge 1/2 - 4\lambda$), at most one tested pair (factor $\ge \beta_2 - 4\lambda$), and at most the full triple (factor $\ge \beta_3 - 4\lambda$). Prefixes in the noncritical direction have factor at least $\frac{1}{2} - 4\lambda$, so replacing a critical pair or triple by one of them only helps. By~\eqref{eq:gkl-capacity} and \Cref{lem:prefix-capacity} (multiplying by the branch probability $\ge 1/2$), the probability of $(X_0, N_A, N_B, C') = (0, 1, 1, 1)$ is at least
+\[
+\frac{1}{2}\, e^{-3} (1 - 4\lambda)\left(\frac{1}{2} - 4\lambda\right)(\beta_2 - 4\lambda)(\beta_3 - 4\lambda) \;>\; p,
+\]
+certified in \texttt{verifiers/verify\_exact\_cuts.py}.
+
+For~(ii), let $e_1 = uv_1$ fail on side $A$ and $e_2 = uv_2$ fail on side $B$. By the parity expansion,
+\[
+\Prb(N_A \text{ even and } N_B \text{ even}) \;=\; \frac{1 + F_A + F_B + F_{\delta(u)}}{4} \;\ge\; \frac{1 - 2(0.044) - 0.136}{4},
+\]
+using \Cref{lem:failed-test}(iii) ($|F_A|, |F_B| < 0.044$) and $F_{\delta(u)} \ge -e^{-2} > -0.136$. By~\eqref{eq:side-mismatch}, the probability that $N_{\delta(v_1)}$ disagrees in parity with $N_A$ or $N_{\delta(v_2)}$ disagrees with $N_B$ is at most $2(2 \beta_2 + 2(0.022))$. Subtracting gives
+\[
+\Prb(N_A, N_B, N_{\delta(v_1)}, N_{\delta(v_2)} \text{ all even}) \;\ge\; \frac{1 - 2(0.044) - 0.136}{4} - 2\bigl(2 \beta_2 + 2(0.022)\bigr) \;>\; p,
+\]
+certified in \texttt{verifiers/verify\_exact\_cuts.py}.
+
+For~(iii), for a lone exceptional unskipped bundle $e = uv$ at $u$, temporarily replace the split $(A, B)$ in the proof of~(i) by dividing every incident label of $\delta(u)$ equally ($50/50$) across two artificial unit groups $A', B'$ with no marks ($\lambda = 0$). Neither artificial side can fail the $\beta_2$ test because failure requires $w > 0.489$ and $b = x(e \setminus A') = w/2 < 0.022$, impossible. The full triple still passes the $\beta_3$ test since $e$ is unskipped. Hence~(i) produces an even-even event for $e$ of probability $> p$.
+\end{proof}
+
+\paragraph{Reduction prescription and depth-independent repair budgets.}
+On every skipped bundle we set $\rho_e \equiv 0$. On every unskipped bundle $e = uv$ we set
+\begin{equation}
+\label{eq:degree-reduction}
+\rho_\ell(T) \;:=\; \frac{x_\ell}{2}\bigl(\ind_{\mathcal{E}_{e \to u}}(T) + \ind_{\mathcal{E}_{e \to v}}(T)\bigr) \qquad (\ell \in e),
+\end{equation}
+where each oriented event $\mathcal{E}_{e \to u}$ is thinned independently to exact probability $p$:
+\begin{itemize}[leftmargin=2em]
+    \item if $e \to u$ is ordinary, thin the mark-avoiding event of \Cref{lem:oriented-events}(i);
+    \item if $u$ has two opposite exceptions $e_1, e_2$, thin the \emph{same} synchronized event of \Cref{lem:oriented-events}(ii) for both $e_1 \to u$ and $e_2 \to u$;
+    \item if $u$ has a lone exception $e$, thin the even-even event of \Cref{lem:oriented-events}(iii).
+\end{itemize}
+Clearly $\E[\rho_\ell] = p x_\ell$ on every unskipped label $\ell$, and (R1) holds everywhere.
+
+\begin{proposition}[Depth-independent polygon and degree Hall budgets]
+\label{prop:general-budgets}
+Under the reduction rule~\eqref{eq:degree-reduction} and polygon rate $s p$ ($q = 0.012$), every polygon horizontal unit saves at least $\theta p$ in expectation, every degree node satisfies fractional Hall's inequalities with capacity $(1 - \theta)p w$ on each unskipped bundle of mass $w$, and every nonroot exact shore $S' \subsetneq R$ achieves $-\E[s(\delta(S'))] \ge b := 0.992\,\theta p$.
+\end{proposition}
+
+\begin{proof}
+Work throughout in units of $p$.
+
+\medskip\noindent\textbf{Part 1: Polygon repairs.}
+If a polygon $S$ has a polygon parent, \Cref{lem:polygon-inherited}(ii) gives expected payment at most $s/2$ (interior child) or $H_q(a) s + 1 < 0.34 s + 1$ (end child, since $H_{0.012}(a) < 0.34$ across $[1/2, 1]$ by \texttt{verifiers/verify\_exact\_cuts.py}, and every inherited unit costs at most $1$ because $s B(0.012) < 0.9804 < 1$). Both leave saving strictly above $\theta$ since $s/2 > \theta$ and $s - 1 - 0.34s > \theta$.
+
+Now suppose polygon $S$ is a child of a degree node with upward mass $U \in [0, 1)$. Every inherited exterior unit costs at most $1$ (higher polygons cost at most $s B(q) < 0.9804$, higher degree nodes at most $1$). On every ordinary horizontal orientation toward $S$, $N_A = N_B = 1$ (both sides odd), so that orientation contributes $0$ to $I_S$; the opposite orientation contributes at most $1/2$ per horizontal unit. Starting from the crude total payment bound of $2$ (from $U$ upward plus $2 - U$ horizontal units), ordinary horizontal edges save at least $(2 - U)/2$ (skipped edges save even more).
+\begin{itemize}[leftmargin=2em]
+    \item With $0$ exceptions at $S$: total payment is at most $2 - (2 - U)/2$.
+    \item With $1$ exception $e_1$ at $S$: its mass is $< 0.511$, so its orientation toward $S$ adds at most $0.511/2$ back to the payment.
+    \item With $2$ opposite exceptions $e_1, e_2$ at $S$: because they use the \emph{same} synchronized indicator, on each side $A$ or $B$ the combined reduction from $e_1 \to S$ and $e_2 \to S$ is at most $\frac{1}{2}(0.511 + 0.022)$ (one failing bundle's large part plus the opposite bundle's small part $b < 0.022$). Hence the maximum in~\eqref{eq:polygon-payment} receives at most $0.533/2$ from their synchronized orientations toward $S$.
+\end{itemize}
+If $U \le 0.9$, then even with two exceptions the saving below $2$ is at least $(2 - 0.9 - 0.533)/2 > 2 - s + \theta$, so payment is at most $s - \theta$.
+
+If $U \in [0.9, 1)$ and there are $j \in \{1, 2\}$ exceptions (if $j = 0$, $(2 - U)/2 > 0.5 > 2 - s + \theta$ already holds), we recover an extra inherited saving on each failed side. Fix a failed side $A$ of $S$ (failing bundle $e$ of mass $w \in (0.489, 0.511)$), and let $\ell$ be the horizontal mass of $A$ outside $e$. Because the horizontal star $\delta(S)_{\mathrm{hor}}$ always contains at least one tree edge, $N_{\delta(S)_{\mathrm{hor}}} - 1 \ge 0$ almost surely and has unconditional expectation $1 - U$. By the law of total expectation,
+\[
+\E\bigl[N_{A_{\mathrm{hor}} \setminus e} \;\big|\; e \in T\bigr]
+\;\le\; \E\bigl[N_{\delta(S)_{\mathrm{hor}}} - 1 \;\big|\; e \in T\bigr]
+\;\le\; \frac{\E\bigl[N_{\delta(S)_{\mathrm{hor}}} - 1\bigr]}{\Prb(e \in T)}
+\;=\; \frac{1 - U}{w}.
+\]
+On the other hand, $\E[N_{A_{\mathrm{hor}} \setminus e} \mid e \in T] = \ell - [e, A_{\mathrm{hor}} \setminus e]/w \ge \ell - L/w$ (since $[e, A_{\mathrm{hor}} \setminus e] \le [e, Y] = L < 0.011$). Therefore $\ell \le (1 - U + L)/w < (1 - U + 0.011)/0.489$, so the inherited (upward) mass on side $A$ is at least
+\[
+1 - x(e \cap A) - \ell \;\ge\; 1 - 0.511 - \frac{1 - U + 0.011}{0.489} \;=:\; t_0(U).
+\]
+By \Cref{lem:failed-test}(iii), the horizontal part $A_{\mathrm{hor}}$ of side $A$ has parity expectation $|F_{A_{\mathrm{hor}}}| < 0.044$. Since horizontal choices at the degree parent are independent of every higher ancestor's reduction event, every inherited unit on side $A$ sees side $A$ even with probability at most $(1 + 0.044)/2 = 0.522$. Multiplying by the maximum ancestor rate $s$ gives cost at most $0.522 s < 0.90$ per inherited unit on side $A$ (saving at least $0.10$ per unit). Adding $0.10\, t_0(U)$ per failed side gives total saving below $2$ of at least
+\[
+\frac{2 - U - 0.511 - (j - 1)(0.022)}{2} + \frac{j}{10}\, t_0(U),
+\]
+which is affine in $U$ and verified $\ge 2 - s + \theta$ at both endpoints $U = 0.9$ and $U = 1$ for $j \in \{1, 2\}$ in \texttt{verifiers/verify\_exact\_cuts.py}. Thus every polygon saves at least $\theta$ per horizontal unit.
+
+\medskip\noindent\textbf{Part 2: Degree upward losses and Hall repairs.}
+For any child $u$ of a degree node with upward mass $U \in [0, 1)$, let $B_u$ denote its expected upward reduction on the event that $u$ is odd, in units of $p$: $B_u := \E[\rho(\delta(u) \cap \delta(S)) \ind_{N_{\delta(u)} \text{ odd}}] / p$. Group the upward edges of $u$ by their owner ancestors (the unique node where each upward edge is horizontal), ordered from nearest ancestor to farthest, ending with root edges (which carry zero reduction). Just before an owner group is reached, let $t \in [0, U]$ be the remaining upward mass of $u$, which equals the overlap mass of $\delta(u)$ with the boundary of the child $v$ of that owner containing $u$.
+
+Conditional on a degree-owner event, the internal edges of $u$ inside $v$ remain completely independent of that owner's event, and stripping one compulsory tree count inside $v$ leaves a Bernoulli sum of mean $z := 1 - t \in [0, 1]$ whose parity tests $N_{\delta(u)}$ odd. For any Bernoulli sum $X$ of mean $z \in [0, 1]$, both parities occur with probability at least $z(1 - z)$: indeed, if $\E[(-1)^X] \ge 0$ then $\E[(-1)^X] \le e^{-2z} \le 1 - 2z(1 - z)$ (the function $e^{-2z} - (1 - 2z + 2z^2)$ and its first derivative vanish at $z = 0$, and its second derivative $4e^{-2z} - 4$ is nonpositive for $z \ge 0$), while if $\E[(-1)^X] < 0$ then $|\E[(-1)^X]| \le 2z - 1$ (since at most one parameter exceeds $1/2$ when $z \le 1$, giving $2p_1 - 1 \le 2z - 1$), and $\frac{1 - (2z - 1)}{2} = 1 - z \ge z(1 - z)$. Therefore every unit in a degree-owner group saves at least $t(1 - t)$ relative to a budget of $1$, regardless of the exterior parity. Every unit in a polygon-owner group saves at least $1 - s B(q) > 0.0196$, and every root unit saves $1$.
+
+We deduce two bounds on $B_u$:
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+    \item \emph{When $U \le 0.512$:} for every group starting at $t \in [0.02, 0.512]$, $t(1 - t) \ge \min(0.02 \cdot 0.98, 0.512 \cdot 0.488) = 0.0196$, so $B_u \le U - 0.0196(U - 0.02)_+$. If $u$ is incident to a skipped bundle of mass $w < 0.504$, then by \Cref{lem:failed-test}(i), $U \le 0.512$ and $U + w < 1.0077$:
+    \begin{itemize}[leftmargin=1.5em]
+        \item if $U \le 0.48$, then $B_u + w \le U + w \le 0.48 + 0.504 < 1 - \theta$;
+        \item if $U > 0.48$, then $B_u + w \le (U + w) - 0.0196(0.48 - 0.02) < 1.0077 - 0.0196(0.46) < 1 - \theta$.
+    \end{itemize}
+    \item \emph{For all $U \in [0, 1)$, we have $B_u \le 1 - \theta$, and for $U > 0.98$ we have $U - B_u \ge 0.00086 > \theta$:}
+    If $U \le 0.98$, groups down to $t = 0.02$ save at least $0.0196$ per unit, giving $B_u \le U - 0.0196(U - 0.02)_+ \le 0.98 < 1 - \theta$. Now assume $U > 0.98$.
+    \begin{itemize}[leftmargin=1.5em]
+        \item If $U < 1 - \lambda$, groups starting at $t \ge 0.01$ cover mass $> 0.97$ and each saves at least $\min(0.01 \cdot 0.99, \lambda(1 - \lambda), 0.0196) = \lambda(1 - \lambda)$, giving $U - B_u > 0.97\,\lambda(1 - \lambda) > 0.00086$.
+        \item If $U \ge 1 - \lambda$, consider the first group that crosses from $t \ge 1 - \lambda$ to below $1 - \lambda$. If this group has size $< 0.8$, then the remaining mass after it is $t' > 1 - \lambda - 0.8 = 0.1991$: if $t' > 0.98$, the previous bullet applies to the remaining groups; otherwise, groups from $t'$ down to $0.02$ save at least $0.0196$ per unit on mass $> 0.1791$, giving $U - B_u > 0.0196 \cdot 0.1791 > 0.00086$.
+        \item If the crossing group has size $\ge 0.8$, a polygon or root owner already saves $\ge 0.8 \cdot 0.0196 > 0.00086$. If the owner is a degree node with child $v \supsetneq u$, then $F_u = \delta(u) \cap \delta(v)$ has mass $t \ge 1 - \lambda$, so $u$ is a \emph{relevant descendant} of $v$ and $F_u$ lies inside one protected group (say $A$) at $v$. Among the labels of this crossing group, at most $0.511$ mass belongs to an exception on side $A$ at $v$, and at most $0.022$ mass belongs to an exception on side $B$ at $v$, leaving at least $0.8 - 0.511 - 0.022 = 0.267$ mass on skipped or nonexceptional bundles. Skipped labels save $1$ per unit. On any unskipped nonexceptional label, the orientation toward $v$ avoids all marks at $v$ and therefore supplies \emph{exactly one} edge in $F_u$; independently, the internal residual count of $u$ inside $v$ (mean $1 - t$) vanishes with probability at least $1 - (1 - t) = t$ by Markov's inequality. Thus $N_{\delta(u)}$ is even with probability at least $t \ge 1 - \lambda$ on that orientation, saving at least $0.267(1 - \lambda)/2 > 0.00086$.
+    \end{itemize}
+\end{enumerate}
+Hence $B_u + w_{\mathrm{skipped}}(u) \le 1 - \theta$ for every child $u$ (setting $w_{\mathrm{skipped}}(u) = 0$ if no skipped bundle meets $u$).
+
+We now verify Hall's condition at a degree node with $m \ge 3$ children, giving each unskipped bundle $e$ capacity $(1 - \theta) w_e$:
+\begin{itemize}[leftmargin=2em]
+    \item \emph{Proper subset $W$ of $k$ children ($1 \le k \le m - 1$):} By subtracting the forest bound $x_H(E(W^c)) \le (m - k) - 1$ from $x_H(E) = m - 1$, the horizontal neighborhood of $W$ before omissions has mass at least $k$. Counting any skipped bundle meeting $W$ at both of its endpoints in $W$ if needed, the usable neighborhood capacity is at least $(1 - \theta)\bigl(k - \sum_{u \in W} w_{\mathrm{skipped}}(u)\bigr) \ge \sum_{u \in W} (1 - \theta - w_{\mathrm{skipped}}(u)) \ge \sum_{u \in W} B_u$.
+    \item \emph{All $m$ children ($W$ full):} Total upward mass is $\sum_u U_u = 2$, so total demand is $\sum_u B_u \le 2$.
+    \begin{itemize}[leftmargin=1.5em]
+        \item If $m = 3$, no bundle $e = uv$ can be skipped: the only other two horizontal bundles both meet $e$, so $L = [e, D] = w(1 - w) > 0.496(0.504) > 0.011$, contradicting \Cref{lem:failed-test}(i). Thus usable capacity is $2(1 - \theta) = 2 - 2\theta$. If at most one child has $U_u > 0.98$, the other two have total upward mass $\ge 1$ and save at least $0.0196(1 - 3 \cdot 0.02) > 2\theta$; if two children have $U_u > 0.98$, their combined saving is at least $2(0.00086) > 2\theta$.
+        \item If $m \ge 5$, at most $\lfloor m/2 \rfloor$ bundles are skipped, each of mass $< 0.504$, so usable capacity is at least $(1 - \theta)(m - 1 - 0.504 \lfloor m/2 \rfloor) \ge (1 - \theta)(4 - 2 \cdot 0.504) > 2$.
+        \item If $m = 4$ with at most $1$ skipped bundle, usable capacity is at least $(1 - \theta)(3 - 0.504) > 2$.
+        \item If $m = 4$ with $2$ skipped bundles of total mass $W_{\mathrm{skip}} < 1.008$: if $W_{\mathrm{skip}} \le 1 - 4\theta$, then usable capacity is at least $(1 - \theta)(2 + 4\theta) > 2$; otherwise all four children are incident to a skip, so each has $U_u < 0.512$, and total saving is at least $0.0196(2 - 4 \cdot 0.02) > 2 - (1 - \theta)(3 - 1.008)$.
+    \end{itemize}
+\end{itemize}
+All inequalities are certified in \texttt{verifiers/verify\_exact\_cuts.py}. Thus fractional Hall's theorem allocates every degree child's upward demand within capacity $(1 - \theta) w_e$, so every unskipped horizontal label saves at least $\theta x_\ell$ (in units of $p$) and every skipped label has $\E[s_\ell] = 0$.
+
+Finally, every proper polygon interval crosses at least one horizontal unit link (saving $\ge \theta p$), and every degree child $u$ has unskipped horizontal mass at least $1$ without a skip, and $2 - U_u - w > 1 - 0.0077 > 0.992$ with a skip. Hence every nonroot exact shore $S' \subsetneq R$ satisfies $-\E[s(\delta(S'))] \ge 0.992\,\theta p = b$, completing the proof.
+\end{proof}
